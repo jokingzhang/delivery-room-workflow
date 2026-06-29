@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D·room开发聊天室</title>
+  <link rel="icon" type="image/png" href="./assets/delivery-room-logo.png">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1f2937;
+      --text-strong: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --line-soft: #eef0f3;
+      --blue: #3b82f6;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --purple: #9333ea;
+      --purple-soft: #f3e8ff;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red-soft: #fee2e2;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg);
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover,
+    a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      min-height: 52px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      padding: 0 16px;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-right {
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .menu-icon,
+    .share-icon,
+    .eye {
+      display: inline-flex;
+      color: #4b5563;
+      flex: 0 0 auto;
+    }
+
+    .menu-icon,
+    .share-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .eye {
+      width: 18px;
+      height: 18px;
+      vertical-align: -4px;
+    }
+
+    .viewer-meta {
+      display: none !important;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    .hash {
+      color: #4b5563;
+      font-weight: 780;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 18px;
+      font-weight: 840;
+      letter-spacing: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 2px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: visible;
+      white-space: nowrap;
+    }
+
+    .header-meta > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      border-left: 1px solid var(--line);
+      padding: 0 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .header-meta > span:first-child {
+      border-left: 0;
+    }
+
+    .header-meta strong {
+      display: inline-block;
+      color: var(--text-strong);
+      font-weight: 780;
+      overflow: visible;
+      vertical-align: bottom;
+      white-space: nowrap;
+    }
+
+    .status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      border: 0;
+      border-radius: 6px;
+      background: #f2fbf6;
+      color: #166534;
+      padding: 0 8px;
+      font-weight: 760;
+    }
+
+    .rail-toggle {
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: #374151;
+      cursor: pointer;
+      padding: 0 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+
+    .share-icon {
+      display: none;
+    }
+
+    .rail-toggle:hover,
+    .rail-toggle:focus-visible {
+      background: var(--surface-soft);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr) 320px;
+      width: min(1560px, 100%);
+      margin: 0 auto;
+    }
+
+    body.right-collapsed .layout {
+      grid-template-columns: 340px minmax(0, 1fr);
+    }
+
+    body.right-collapsed .right-rail {
+      display: none;
+    }
+
+    .left-rail,
+    .right-rail {
+      min-width: 0;
+      min-height: calc(100vh - 56px);
+      padding: 22px 18px;
+    }
+
+    .left-rail {
+      position: sticky;
+      top: 56px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+      border-right: 1px solid var(--line);
+    }
+
+    .right-rail {
+      border-left: 1px solid var(--line);
+    }
+
+    .main {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 0 20px 54px;
+    }
+
+    .section {
+      border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 820;
+    }
+
+    .workflow-list,
+    .workflow-role-list,
+    .link-list,
+    .room-list,
+    .check-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      border: 1px solid #d8dee8;
+      border-radius: 50%;
+      background: #f8fafc;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .workflow-panel {
+      border-bottom: 1px solid var(--line-soft);
+      padding: 0 0 14px;
+    }
+
+    .workflow-panel summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      list-style: none;
+      color: var(--text-strong);
+      font-size: 14px;
+      font-weight: 820;
+    }
+
+    .workflow-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .workflow-panel summary::after {
+      content: "+";
+      color: #4b5563;
+      font-size: 18px;
+      font-weight: 760;
+    }
+
+    .workflow-panel[open] summary::after {
+      content: "-";
+    }
+
+    .workflow-meta {
+      margin: 5px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workflow-role-list {
+      gap: 8px;
+    }
+
+    .workflow-role {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      color: #374151;
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .workflow-role:hover span,
+    .workflow-role:focus-visible span {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+
+    .workflow-role span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workflow-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .text-button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: #2563eb;
+      cursor: pointer;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .text-button:hover,
+    .text-button:focus-visible {
+      background: var(--blue-soft);
+    }
+
+    .danger-button {
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .danger-button:hover,
+    .danger-button:focus-visible {
+      background: #fef2f2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 760;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .channel-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 18px 8px 16px;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 620;
+    }
+
+    .channel-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .workflow-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .workflow-filter select {
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: var(--text);
+      padding: 3px 8px;
+      font: inherit;
+    }
+
+    .room-list {
+      gap: 0;
+    }
+
+    .room-card {
+      position: relative;
+      display: block;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--text);
+      cursor: pointer;
+      padding: 18px 10px 18px 0;
+    }
+
+    .room-card:hover,
+    .room-card:focus-visible {
+      background: #fbfdff;
+    }
+
+    .room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 7px;
+    }
+
+    .room-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1 1 auto;
+      min-width: 0;
+      color: var(--text-strong);
+      font-size: 16px;
+      font-weight: 840;
+    }
+
+    .room-title span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-title a {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-strong);
+    }
+
+    .room-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .room-summary {
+      margin: 0 0 9px 28px;
+      color: #374151;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .room-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-left: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      min-height: 26px;
+      padding: 4px 9px;
+    }
+
+    .badge.blue {
+      background: var(--blue);
+      color: white;
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: #166534;
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      color: #8a5a00;
+    }
+
+    .badge.red {
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .empty {
+      border-bottom: 1px solid var(--line-soft);
+      padding: 56px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-strong);
+      font-size: 18px;
+    }
+
+    .doc-icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      color: var(--blue);
+    }
+
+    .link-list li,
+    .check-list li {
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .link-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 520;
+    }
+
+    .explain {
+      margin: 0;
+      color: #4b5563;
+      font-size: 15px;
+    }
+
+    .readonly-bar {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f9fafb;
+      color: var(--muted);
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .rail-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .rail-scroll::-webkit-scrollbar {
+      width: 0;
+    }
+
+    .rail-fixed {
+      flex: 0 0 auto;
+      border-top: 1px solid var(--line-soft);
+      margin-top: 18px;
+      padding-top: 18px;
+      background: var(--bg);
+    }
+
+    .detail-dialog {
+      width: min(760px, calc(100vw - 36px));
+      max-height: min(760px, calc(100vh - 72px));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(17, 24, 39, 0.18);
+      padding: 0;
+      color: var(--text);
+    }
+
+    .detail-dialog::backdrop {
+      background: rgba(17, 24, 39, 0.25);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 16px 18px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 17px;
+      font-weight: 840;
+    }
+
+    .dialog-body {
+      max-height: calc(100vh - 170px);
+      overflow: auto;
+      padding: 18px;
+    }
+
+    .dialog-body pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .dialog-role {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 12px 0;
+    }
+
+    .dialog-role:first-child {
+      padding-top: 0;
+    }
+
+    .dialog-role p {
+      margin: 2px 0;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+
+      .right-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-header {
+        position: static;
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+        padding: 18px;
+      }
+
+      .header-right,
+      .header-meta {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        max-width: 100%;
+        overflow: hidden;
+      }
+
+      .header-left,
+      .header-right {
+        width: 100%;
+      }
+
+      h1 {
+        white-space: normal;
+        font-size: 22px;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      .left-rail,
+      .right-rail {
+        width: auto;
+        display: block;
+        position: static;
+        overflow: visible;
+        height: auto;
+        min-height: 0;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 18px;
+      }
+
+      .right-rail {
+        display: block;
+      }
+
+      .main {
+        padding: 0 16px 22px;
+      }
+
+      .channel-intro {
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="title-wrap">
+        <img class="brand-logo" src="./assets/delivery-room-logo.png" alt="D·room开发聊天室">
+        <h1 id="page-title">D·room开发聊天室</h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-meta">
+        <span class="status-live"><span class="dot"></span>只读运行中</span>
+        <span>工作区：<strong id="workspace-name">当前项目</strong></span>
+        <span>工作流数：<strong id="workflow-count">0</strong></span>
+        <span>对话数：<strong id="room-count">0</strong></span>
+        <span>最后更新：<strong id="last-updated">--:--</strong></span>
+        <span class="viewer-meta">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          老板可见
+        </span>
+      </div>
+      <button class="rail-toggle" type="button" id="right-rail-toggle" aria-controls="right-rail" aria-expanded="true">收起右栏</button>
+      <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-rail" aria-label="工作流和配置">
+      <div class="rail-scroll">
+        <section class="section">
+          <h2 class="section-title">工作流</h2>
+          <div class="workflow-list" id="workflow-list"></div>
+        </section>
+      </div>
+
+      <div class="rail-fixed">
+        <section class="section">
+        <h2 class="section-title">项目配置</h2>
+        <ul class="link-list">
+          <li class="link-row">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <a href="./workflows/index.json">工作流索引 workflows/index.json</a>
+          </li>
+          <li class="link-row">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>公共角色见 <code>roles/*.md</code></span>
+          </li>
+          <li class="link-row">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>隔离配置见 <code>workflows/&lt;id&gt;/</code></span>
+          </li>
+          <li class="link-row">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <a href="./rooms.json">对话索引 rooms.json</a>
+          </li>
+        </ul>
+        </section>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="所有任务对话">
+      <div class="channel-intro">
+        <div class="date">所有对话</div>
+        <div class="channel-tools">
+          <label class="workflow-filter" for="workflow-filter">
+            <span>工作流</span>
+            <select id="workflow-filter" aria-label="按工作流过滤"></select>
+          </label>
+          <span class="badge green">read only</span>
+        </div>
+      </div>
+
+      <div id="room-list" class="room-list"></div>
+
+      <div class="readonly-bar" aria-label="只读说明">
+        <span>只读模式：这里只有任务聊天室列表，进入详情页查看角色互相 @、进度、证据和卡点。</span>
+        <span>只读</span>
+      </div>
+    </main>
+
+    <aside class="right-rail" id="right-rail" aria-label="运行说明">
+      <section class="section">
+        <h2 class="section-title">当前模式</h2>
+        <p class="explain">V1 只读。老板只看，不输入；项目角色通过更新对应 HTML 聊天记录同步进展。</p>
+      </section>
+      <section class="section">
+        <h2 class="section-title">本地命令</h2>
+        <ul class="check-list">
+          <li><strong>init</strong>：生成角色与项目工作流</li>
+          <li><strong>say</strong>：把需求收敛成 goal 并创建任务房间</li>
+          <li><strong>serve</strong>：启动本地只读看板</li>
+        </ul>
+      </section>
+      <section class="section">
+        <h2 class="section-title">目录结构</h2>
+        <ul class="check-list">
+          <li><code>roles/*.md</code>：角色定义</li>
+          <li><code>workflows/index.json</code>：工作流索引</li>
+          <li><code>workflows/&lt;id&gt;/</code>：隔离角色与工作流</li>
+          <li><code>goals/*/room.html</code>：任务聊天室</li>
+          <li><code>rooms.json</code>：列表页索引</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <dialog class="detail-dialog" id="detail-dialog">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="dialog-title">详情</h2>
+      <button class="text-button" type="button" id="dialog-close">关闭</button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+  </dialog>
+
+  <script>
+    const badgeClass = (status) => {
+      if (status === 'ready' || status === 'pass') return 'green';
+      if (status === 'failed' || status === 'fail') return 'red';
+      if (status === 'running') return 'blue';
+      return 'amber';
+    };
+
+    async function readJson(path, fallback) {
+      try {
+        const response = await fetch(path, { cache: 'no-store' });
+        if (!response.ok) return fallback;
+        return await response.json();
+      } catch {
+        return fallback;
+      }
+    }
+
+    async function readText(path, fallback) {
+      try {
+        const response = await fetch(path, { cache: 'no-store' });
+        if (!response.ok) return fallback;
+        return await response.text();
+      } catch {
+        return fallback;
+      }
+    }
+
+    function escapeText(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let allRooms = [];
+    let workflowDetails = [];
+
+    async function hydrateWorkflow(workflow, fallbackRoles) {
+      const [roles, text] = await Promise.all([
+        readJson(`./${workflow.rolesPath || 'roles.json'}`, fallbackRoles),
+        workflow.path ? readText(`./${workflow.path}`, '') : Promise.resolve(''),
+      ]);
+      return {
+        ...workflow,
+        roles: Array.isArray(roles) ? roles : fallbackRoles,
+        text,
+      };
+    }
+
+    function roleDocPath(workflow, role) {
+      const rolesPath = workflow.rolesPath || 'roles.json';
+      const dir = rolesPath.endsWith('/roles.json') ? rolesPath.slice(0, -'/roles.json'.length) : '';
+      return `${dir ? `${dir}/` : ''}roles/${role.id}.md`;
+    }
+
+    function goalPath(room) {
+      return room.goalPath || String(room.href || '').replace(/room\.html$/, 'goal.md');
+    }
+
+    function roomId(room) {
+      return room.id || String(room.href || '').replace(/^goals\//, '').replace(/\/room\.html$/, '');
+    }
+
+    function renderWorkflows(workflows) {
+      const list = document.getElementById('workflow-list');
+      if (!workflows.length) {
+        list.innerHTML = '<div class="muted">暂无工作流，请先运行 init。</div>';
+        return;
+      }
+      list.innerHTML = workflows.map((workflow, index) => `
+        <details class="workflow-panel" ${index === 0 ? 'open' : ''}>
+          <summary>${escapeText(workflow.title || workflow.id || '未命名工作流')}</summary>
+          <div class="workflow-meta">${escapeText(workflow.id || 'default')} · ${workflow.roles.length} 个角色</div>
+          <div class="workflow-role-list">
+            ${workflow.roles.map((role) => `
+              <button class="workflow-role" type="button" data-dialog="role" data-workflow-id="${escapeText(workflow.id || 'default')}" data-role-id="${escapeText(role.id || '')}">
+                <img class="avatar" src="./avatars/${escapeText(role.avatar || 'avatar-01.png')}" alt="${escapeText(role.title || '角色')}">
+                <span><strong>${escapeText(role.title || '角色')}</strong> ${escapeText(role.name || '')}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="workflow-actions">
+            <button class="text-button" type="button" data-dialog="workflow" data-workflow-id="${escapeText(workflow.id || 'default')}">查看工作流</button>
+            <button class="text-button" type="button" data-dialog="roles" data-workflow-id="${escapeText(workflow.id || 'default')}">员工详情</button>
+          </div>
+        </details>
+      `).join('');
+    }
+
+    async function openWorkflowDialog(workflowId, type, roleId) {
+      const workflow = workflowDetails.find((item) => (item.id || 'default') === workflowId);
+      if (!workflow) return;
+      const dialog = document.getElementById('detail-dialog');
+      const title = document.getElementById('dialog-title');
+      const body = document.getElementById('dialog-body');
+      if (type === 'role') {
+        const role = workflow.roles.find((item) => item.id === roleId);
+        if (!role) return;
+        const text = await readText(`./${roleDocPath(workflow, role)}`, '暂无角色文档。');
+        title.textContent = `${role.title || '角色'} ${role.name || ''} · role.md`;
+        body.innerHTML = `<pre>${escapeText(text)}</pre>`;
+      } else if (type === 'roles') {
+        title.textContent = `${workflow.title || workflow.id} · 员工详情`;
+        body.innerHTML = workflow.roles.map((role) => `
+          <div class="dialog-role">
+            <img class="avatar" src="./avatars/${escapeText(role.avatar || 'avatar-01.png')}" alt="${escapeText(role.title || '角色')}">
+            <div>
+              <p><strong>${escapeText(role.title || '角色')} ${escapeText(role.name || '')}</strong></p>
+              <p>${escapeText(role.responsibility || '暂无职责说明')}</p>
+              <p class="muted">${escapeText(role.capability || '暂无能力边界')}</p>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        title.textContent = `${workflow.title || workflow.id} · 工作流`;
+        body.innerHTML = `<pre>${escapeText(workflow.text || '暂无 workflow.md 内容。')}</pre>`;
+      }
+      dialog.showModal();
+    }
+
+    async function openGoalDialog(path) {
+      const dialog = document.getElementById('detail-dialog');
+      document.getElementById('dialog-title').textContent = 'goal.md';
+      document.getElementById('dialog-body').innerHTML = `<pre>${escapeText(await readText(`./${path}`, '暂无 goal.md 内容。'))}</pre>`;
+      dialog.showModal();
+    }
+
+    function getWorkflowId(room) {
+      return room.workflowId || 'default';
+    }
+
+    function workflowsFromRooms(rooms) {
+      const map = new Map();
+      rooms.forEach((room) => {
+        const id = getWorkflowId(room);
+        if (!map.has(id)) {
+          map.set(id, {
+            id,
+            title: room.workflowTitle || (id === 'default' ? '默认工作流' : id),
+          });
+        }
+      });
+      return [...map.values()];
+    }
+
+    function renderWorkflowFilter(workflows, selectedId) {
+      const filter = document.getElementById('workflow-filter');
+      if (!filter) return '';
+      const nextSelectedId = workflows.some((workflow) => workflow.id === selectedId) ? selectedId : '';
+      filter.innerHTML = [
+        '<option value="">全部工作流</option>',
+        ...workflows.map((workflow) => `<option value="${escapeText(workflow.id)}">${escapeText(workflow.title || workflow.id)}</option>`),
+      ].join('');
+      filter.value = nextSelectedId;
+      return nextSelectedId;
+    }
+
+    function renderRooms(rooms, workflows) {
+      const sortedRooms = [...rooms].sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      const workflowList = workflows.length ? workflows : workflowsFromRooms(sortedRooms);
+      const selectedId = renderWorkflowFilter(workflowList, document.getElementById('workflow-filter')?.value || '');
+      const visibleRooms = selectedId
+        ? sortedRooms.filter((room) => getWorkflowId(room) === selectedId)
+        : sortedRooms;
+      const workflowMap = new Map(workflowList.map((workflow) => [workflow.id, workflow.title || workflow.id]));
+      document.getElementById('workflow-count').textContent = String(workflowList.length);
+      document.getElementById('room-count').textContent = String(visibleRooms.length);
+      document.getElementById('last-updated').textContent = visibleRooms[0]?.updatedAt || sortedRooms[0]?.updatedAt || '--:--';
+      const list = document.getElementById('room-list');
+      const filter = document.getElementById('workflow-filter');
+      if (filter) {
+        filter.onchange = () => renderRooms(rooms, workflowList);
+      }
+      if (!visibleRooms.length) {
+        list.innerHTML = `
+          <div class="empty">
+            <strong>${selectedId ? '这个工作流还没有任务聊天室' : '还没有任务聊天室'}</strong>
+            <div>${selectedId ? '换一个工作流，或运行 say --workflow 创建任务。' : '运行 say 后，这里会出现第一个 goal 对话。'}</div>
+          </div>
+        `;
+        return;
+      }
+      list.innerHTML = visibleRooms.map((room, index) => {
+        const workflowId = getWorkflowId(room);
+        const workflowTitle = room.workflowTitle || workflowMap.get(workflowId) || (workflowId === 'default' ? '默认工作流' : workflowId);
+        return `
+        <div class="room-card" data-workflow-id="${escapeText(workflowId)}">
+          <div class="room-head">
+            <div class="room-title">
+              <span class="hash">#</span>
+              <a href="./${escapeText(room.href)}">${escapeText(room.title)}</a>
+            </div>
+            <div class="room-actions">
+              <button class="text-button" type="button" data-dialog="goal" data-goal-path="${escapeText(goalPath(room))}">goal.md</button>
+              <span class="badge ${badgeClass(room.status)}">${escapeText(room.status || 'planning')}</span>
+              <button class="text-button danger-button" type="button" data-delete-room="${escapeText(roomId(room))}" data-room-title="${escapeText(room.title)}">删除</button>
+            </div>
+          </div>
+          <p class="room-summary">${escapeText(room.summary || '暂无摘要，进入聊天室查看角色更新。')}</p>
+          <div class="room-meta">
+            <span>工作流：<strong>${escapeText(workflowTitle)}</strong></span>
+            <span>当前切片：<strong>${escapeText(room.slice || 'S1')}</strong></span>
+            <span>负责人：${escapeText(room.owner || '未指定')}</span>
+            <span>聊天轮次：<strong data-turn-index="${index}">--</strong></span>
+            <span>更新：${escapeText(room.updatedAt || '--:--')}</span>
+          </div>
+        </div>
+      `;
+      }).join('');
+      updateRoomTurns(visibleRooms);
+    }
+
+    async function updateRoomTurns(rooms) {
+      await Promise.all(rooms.map(async (room, index) => {
+        const target = document.querySelector(`[data-turn-index="${index}"]`);
+        if (!target || !room.href || String(room.href).startsWith('#')) return;
+        try {
+          const response = await fetch(`./${room.href}`, { cache: 'no-store' });
+          if (!response.ok) return;
+          const html = await response.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          target.textContent = String(doc.querySelectorAll('#chat-log > .message').length);
+        } catch {}
+      }));
+    }
+
+    async function main() {
+      const [meta, roles, rooms, workflows] = await Promise.all([
+        readJson('./meta.json', {}),
+        readJson('./roles.json', []),
+        readJson('./rooms.json', []),
+        readJson('./workflows/index.json', []),
+      ]);
+      const workspaceName = document.getElementById('workspace-name');
+      if (workspaceName && meta.workspaceName) {
+        workspaceName.textContent = meta.workspaceName;
+        workspaceName.title = meta.workspacePath || meta.workspaceName;
+      }
+      if (meta.title && meta.title !== 'D·room开发聊天室') {
+        document.title = `${meta.title} - D·room开发聊天室`;
+      }
+      const workflowList = Array.isArray(workflows) && workflows.length ? workflows : workflowsFromRooms(rooms);
+      workflowDetails = await Promise.all(workflowList.map((workflow) => hydrateWorkflow(workflow, Array.isArray(roles) ? roles : [])));
+      allRooms = Array.isArray(rooms) ? rooms : [];
+      renderWorkflows(workflowDetails);
+      renderRooms(allRooms, workflowDetails);
+    }
+
+    document.getElementById('workflow-list').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-dialog]');
+      if (!button) return;
+      openWorkflowDialog(button.dataset.workflowId, button.dataset.dialog, button.dataset.roleId);
+    });
+    document.getElementById('room-list').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-dialog="goal"]');
+      if (button) {
+        openGoalDialog(button.dataset.goalPath);
+        return;
+      }
+      const deleteButton = event.target.closest('[data-delete-room]');
+      if (deleteButton) {
+        deleteRoom(deleteButton.dataset.deleteRoom, deleteButton.dataset.roomTitle);
+        return;
+      }
+      if (event.target.closest('a,button')) return;
+      const card = event.target.closest('.room-card');
+      const link = card?.querySelector('.room-title a');
+      if (link?.href) window.location.href = link.href;
+    });
+
+    async function deleteRoom(id, title) {
+      if (!id) return;
+      const ok = confirm(`删除「${title || id}」？\n\n会从 rooms.json 移除记录，并清空对应 goals 目录。`);
+      if (!ok) return;
+      try {
+        const response = await fetch(`./api/rooms/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        allRooms = allRooms.filter((room) => roomId(room) !== id);
+        renderRooms(allRooms, workflowDetails);
+      } catch (error) {
+        alert('删除失败，请确认本地 serve 是最新版本。');
+        console.error(error);
+      }
+    }
+    document.getElementById('dialog-close').addEventListener('click', () => {
+      document.getElementById('detail-dialog').close();
+    });
+    document.getElementById('detail-dialog').addEventListener('click', (event) => {
+      if (event.target.id === 'detail-dialog') event.target.close();
+    });
+    const indexStateKey = `delivery-room:${location.pathname}:right-collapsed`;
+    const rightToggle = document.getElementById('right-rail-toggle');
+    function applyRightCollapsed(collapsed) {
+      document.body.classList.toggle('right-collapsed', collapsed);
+      rightToggle.textContent = collapsed ? '展开右栏' : '收起右栏';
+      rightToggle.setAttribute('aria-expanded', String(!collapsed));
+      try {
+        localStorage.setItem(indexStateKey, collapsed ? '1' : '0');
+      } catch {}
+    }
+    try {
+      const storedCollapsed = localStorage.getItem(indexStateKey);
+      applyRightCollapsed(storedCollapsed === null ? true : storedCollapsed === '1');
+    } catch {}
+    rightToggle.addEventListener('click', () => {
+      applyRightCollapsed(!document.body.classList.contains('right-collapsed'));
+    });
+
+    main();
+  </script>
+</body>
+</html>

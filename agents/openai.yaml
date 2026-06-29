@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delivery Room Workflow"
+  short_description: "Coordinate reusable project roles and goal-level Owners through a local D-room portal."
+  default_prompt: "Use $delivery-room-workflow: keep ~/.d-room as the single global portal, keep details in the owning project or initiative .d-room, use init for reusable project roles/workflows, use plan for non-interactive requirement preflight, use say --workflow to create a <=4000-char goal with meta.json, repos, roleBindings, and role snapshots, treat the goal-receiving session as Owner, create goal-level Owner snapshots for cross-project work, use fresh room-bound sessions only for non-owner roles, and stop after handoff instead of polling downstream."

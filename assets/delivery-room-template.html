@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Room Template</title>
+  <link rel="icon" type="image/png" href="../../assets/delivery-room-logo.png">
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #fffdfa;
+      --surface-soft: #f3eee6;
+      --text: #475467;
+      --text-strong: #1c2430;
+      --muted: #6b7280;
+      --line: #ded8cf;
+      --line-soft: #e7ded2;
+      --blue: #2557d6;
+      --blue-soft: #eef2ff;
+      --green: #1f7a4d;
+      --green-soft: #e8f6ed;
+      --purple: #0b7f8f;
+      --purple-soft: #e8f7f8;
+      --amber: #a15c00;
+      --amber-soft: #fff4df;
+      --red: #bd3d2a;
+      --red-soft: #fff1ef;
+      --code: #242b33;
+      --code-text: #e5edf5;
+      --shadow: 0 18px 48px rgba(55, 46, 35, 0.12);
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      height: 100vh;
+      min-height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover,
+    a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(360px, 1fr) auto;
+      flex: 0 0 auto;
+      min-height: 52px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 244, 238, 0.94);
+      padding: 0 16px;
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 18px;
+      font-weight: 820;
+      letter-spacing: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-right {
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .menu-icon,
+    .share-icon {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      color: #4b5563;
+      flex: 0 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: #374151;
+      padding: 0 10px;
+      font-size: 14px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      background: var(--surface-soft);
+      text-decoration: none;
+    }
+
+    .back-link svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .goal-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: #2563eb;
+      padding: 0 9px;
+      font-size: 13px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .goal-link:hover,
+    .goal-link:focus-visible {
+      background: var(--blue-soft);
+      text-decoration: none;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .hash {
+      color: #4b5563;
+      font-weight: 780;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 2px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: visible;
+    }
+
+    .header-meta > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      border-left: 1px solid var(--line);
+      padding: 0 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .header-meta > span:first-child {
+      border-left: 0;
+    }
+
+    .header-meta strong {
+      display: inline-block;
+      color: var(--text-strong);
+      font-weight: 780;
+      overflow: visible;
+      vertical-align: bottom;
+      white-space: nowrap;
+    }
+
+    #header-slice {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-meta {
+      display: none !important;
+    }
+
+    .eye {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      vertical-align: -4px;
+    }
+
+    .status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      border: 0;
+      border-radius: 6px;
+      background: #f2fbf6;
+      color: #166534;
+      padding: 0 8px;
+      font-weight: 760;
+    }
+
+    .rail-toggle {
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: #374151;
+      cursor: pointer;
+      padding: 0 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+
+    .share-icon {
+      display: none;
+    }
+
+    .floating-actions {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 30;
+      display: grid;
+      gap: 10px;
+      justify-items: end;
+    }
+
+    .refresh-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.16);
+      color: #1d4ed8;
+      cursor: pointer;
+      padding: 0 15px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 780;
+    }
+
+    .refresh-fab:hover,
+    .refresh-fab:focus-visible {
+      background: #eff6ff;
+    }
+
+    .refresh-fab[disabled] {
+      cursor: wait;
+      opacity: 0.68;
+    }
+
+    .refresh-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .refresh-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 122px;
+      z-index: 30;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #111827;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 720;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .detail-dialog {
+      width: min(760px, calc(100vw - 36px));
+      max-height: min(760px, calc(100vh - 72px));
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(17, 24, 39, 0.18);
+      padding: 0;
+      color: var(--text);
+    }
+
+    .detail-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-dialog::backdrop {
+      background: rgba(17, 24, 39, 0.25);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 0 0 auto;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 16px 18px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 17px;
+      font-weight: 840;
+    }
+
+    .dialog-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+    }
+
+    .dialog-body pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .text-button {
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: #2563eb;
+      cursor: pointer;
+      padding: 0 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .rail-toggle:hover,
+    .rail-toggle:focus-visible {
+      background: var(--surface-soft);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 360px;
+      width: min(1560px, 100%);
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    body.right-collapsed .layout {
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+
+    body.right-collapsed .right-rail {
+      display: none;
+    }
+
+    .left-rail,
+    .right-rail {
+      min-width: 0;
+      min-height: 0;
+      padding: 22px 18px;
+    }
+
+    .left-rail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--line);
+      background: #f0ebe2;
+    }
+
+    .right-rail {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-left: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .main {
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 18px 54px;
+      background: var(--bg);
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(55, 46, 35, 0.06);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section:last-child {
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 0;
+      padding-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 820;
+    }
+
+    .rail-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 720;
+    }
+
+    .plus {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      color: #4b5563;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .doc-link {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .doc-link:hover,
+    .doc-link:focus-visible {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .doc-icon {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+
+    .role-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .role-item {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 4px;
+      text-align: left;
+      font: inherit;
+    }
+
+    .role-item:hover,
+    .role-item:focus-visible {
+      background: var(--surface-soft);
+    }
+
+    .role-copy {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .role-name {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 14px;
+      font-weight: 820;
+    }
+
+    .role-name strong {
+      color: #2563eb;
+      font-size: 16px;
+    }
+
+    .role-name.dev strong {
+      color: #15803d;
+    }
+
+    .role-name.qa strong {
+      color: #7e22ce;
+    }
+
+    .role-desc {
+      margin: 4px 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .role-online {
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .role-tag {
+      display: inline-block;
+      max-width: 100%;
+      border-radius: 4px;
+      background: var(--blue-soft);
+      color: #2563eb;
+      padding: 4px 7px;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .role-tag.dev {
+      background: var(--green-soft);
+      color: #15803d;
+    }
+
+    .role-tag.qa {
+      background: var(--purple-soft);
+      color: #7e22ce;
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid #d8dee8;
+      background: #f8fafc;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .channel-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 0;
+      padding: 18px 8px 16px;
+      margin-bottom: 0;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 620;
+    }
+
+    .role-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 9px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 620;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .dot.dev {
+      background: var(--green);
+    }
+
+    .dot.qa {
+      background: var(--purple);
+    }
+
+    .chat-log {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .message {
+      position: relative;
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(55, 46, 35, 0.06);
+      padding: 16px;
+    }
+
+    .message:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .message > .badge {
+      align-self: start;
+      justify-self: end;
+    }
+
+    .message-main {
+      min-width: 0;
+    }
+
+    .message > article:first-child {
+      grid-column: 1 / 3;
+      min-width: 0;
+    }
+
+    .message-head {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 5px;
+    }
+
+    .speaker {
+      font-size: 16px;
+      font-weight: 820;
+    }
+
+    .speaker.pm {
+      color: #2563eb;
+    }
+
+    .speaker.dev {
+      color: #15803d;
+    }
+
+    .speaker.qa {
+      color: #7e22ce;
+    }
+
+    time {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 560;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+
+    .badge.blue {
+      background: var(--blue);
+      color: white;
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: #166534;
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      color: #8a5a00;
+    }
+
+    .badge.red {
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .badge.pass {
+      background: var(--green-soft);
+      color: #166534;
+    }
+
+    .mention {
+      display: inline-flex;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: #2563eb;
+      padding: 0 5px;
+      font-weight: 760;
+    }
+
+    .highlight {
+      border-radius: 6px;
+      background: var(--amber-soft);
+      padding: 3px 7px;
+    }
+
+    .message p {
+      margin: 0 0 7px;
+    }
+
+    .message ul,
+    .message ol {
+      margin: 7px 0 0;
+      padding-left: 22px;
+    }
+
+    .message li {
+      margin: 2px 0;
+    }
+
+    .message code,
+    .channel-intro code {
+      border-radius: 5px;
+      background: #eef4ff;
+      color: #1d4ed8;
+      padding: 1px 5px;
+      font-family: var(--mono);
+      font-size: 0.92em;
+    }
+
+    .file-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .file-link:hover code {
+      background: #dbeafe;
+      box-shadow: inset 0 -1px 0 #2563eb;
+    }
+
+    .attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .attachment .doc-icon {
+      margin: 0;
+      width: 23px;
+      height: 23px;
+    }
+
+    .file-size,
+    .reaction {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 520;
+    }
+
+    .reactions {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-left: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    pre {
+      max-width: 620px;
+      overflow-x: auto;
+      border-radius: 6px;
+      background: var(--code);
+      color: var(--code-text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.48;
+      margin: 8px 0 10px;
+      padding: 12px 14px;
+      white-space: pre;
+    }
+
+    .shot {
+      width: 350px;
+      max-width: 100%;
+      border: 1px solid #dbe1ea;
+      border-radius: 6px;
+      background: #eef2f7;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .mock-form {
+      display: grid;
+      gap: 7px;
+      width: 160px;
+      opacity: 0.72;
+    }
+
+    .mock-input {
+      height: 22px;
+      border-radius: 4px;
+      background: #d7dde6;
+    }
+
+    .mock-dialog {
+      position: absolute;
+      transform: translate(148px, -76px);
+      width: 144px;
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
+      background: white;
+      padding: 18px 16px 12px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .mock-button {
+      display: inline-block;
+      margin-top: 13px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: white;
+      padding: 5px 16px;
+      font-size: 12px;
+    }
+
+    .side-kv {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .side-kv div {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .side-kv dt {
+      color: var(--text);
+      font-weight: 520;
+    }
+
+    .side-kv dd {
+      margin: 0;
+      color: var(--text-strong);
+      font-weight: 680;
+      overflow-wrap: anywhere;
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-value {
+      color: var(--blue);
+      font-size: 26px;
+      font-weight: 860;
+      line-height: 1;
+    }
+
+    .duration-value {
+      color: var(--blue);
+      font-size: 22px;
+      font-weight: 860;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7ded2;
+    }
+
+    .progress-fill {
+      width: 5%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--purple) 52%, var(--green));
+      transition: width 180ms ease;
+    }
+
+    .progress-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .repo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .repo-mode {
+      border: 1px solid #ccd8ff;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--blue);
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+
+    .repo-access-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .repo-access-item {
+      display: grid;
+      gap: 4px;
+      border: 1px solid var(--line-soft);
+      border-radius: 7px;
+      background: var(--surface-soft);
+      padding: 9px 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .repo-access-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-strong);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .repo-access {
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 780;
+    }
+
+    .repo-access.write {
+      background: #eef2ff;
+      color: var(--blue);
+    }
+
+    .repo-access.read {
+      background: #e8f7f8;
+      color: var(--purple);
+    }
+
+    .repo-path {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .todo-list,
+    .link-list,
+    .check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+    }
+
+    .todo-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .small-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: #fbbf24;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .check-list .ok {
+      color: #15803d;
+      font-weight: 780;
+    }
+
+    .evidence-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .evidence-item .doc-icon {
+      width: 23px;
+      height: 23px;
+      margin-top: 1px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 520;
+    }
+
+    .explain {
+      margin: 0;
+      color: #4b5563;
+      font-size: 15px;
+    }
+
+    .rail-spacer {
+      flex: 1 1 auto;
+      min-height: 24px;
+    }
+
+    .readonly-bar {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f9fafb;
+      color: var(--muted);
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .readonly-bar svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 1240px) {
+      .layout {
+        grid-template-columns: 300px minmax(0, 1fr) 320px;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+
+      .right-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-header {
+        position: static;
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+        padding: 18px;
+      }
+
+      .header-left,
+      .header-right {
+        width: 100%;
+      }
+
+      .header-right {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      .header-meta {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .layout {
+        display: block;
+        overflow: visible;
+      }
+
+      body {
+        display: block;
+        height: auto;
+        overflow: auto;
+      }
+
+      .left-rail,
+      .right-rail,
+      .main {
+        overflow: visible;
+      }
+
+      .left-rail {
+        position: static;
+        display: block;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 18px;
+      }
+
+      .main {
+        padding: 0 16px 18px;
+      }
+
+      .floating-actions {
+        right: 16px;
+        bottom: 16px;
+      }
+
+      .channel-intro {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-left: 0;
+      }
+
+      .message {
+        grid-template-columns: 42px minmax(0, 1fr);
+        padding-right: 0;
+      }
+
+      .message > .badge {
+        grid-column: 2;
+        justify-self: start;
+      }
+
+      pre {
+        max-width: calc(100vw - 92px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    AGENT UPDATE CONTRACT
+    1. This file is read-only for the owner; do not add a visible input box.
+    2. Role sessions append one <li class="message ..."> before CHAT_APPEND_ANCHOR for every meaningful update.
+    3. Every message must include time, role, slice/status, what happened, evidence, and next step.
+    4. Keep key links and acceptance facts mirrored in the left/right rails.
+    5. Owner updates #goal-progress data-progress and data-progress-note whenever Owner appends progress.
+  -->
+
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <a class="back-link" href="/" aria-label="返回全局对话入口">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回列表</span>
+      </a>
+      <div class="title-wrap">
+        <span class="hash">#</span>
+        <h1 id="request-title">proj-XXXX-需求标题</h1>
+      </div>
+      <a class="goal-link" href="./goal.md">goal.md</a>
+    </div>
+    <div class="header-right">
+      <div class="header-meta" aria-label="页面状态">
+        <span class="status-live"><span class="dot dev"></span>planning</span>
+        <span>进度：<strong id="header-progress">5%</strong></span>
+        <span>工作区：<strong id="workspace-name">当前项目</strong></span>
+        <span>工作流：<strong id="workflow-name">默认工作流</strong></span>
+        <span class="slice-meta">当前切片：<strong id="header-slice">S1 待填写</strong></span>
+        <span>聊天轮次：<strong id="message-count">0</strong></span>
+        <span>最后更新：<strong id="last-updated">YYYY-MM-DD HH:mm</strong></span>
+        <span class="viewer-meta">
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          老板可见
+        </span>
+      </div>
+      <button class="rail-toggle" type="button" id="right-rail-toggle" aria-controls="right-rail" aria-expanded="true">收起右栏</button>
+      <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-rail" aria-label="角色与相关文档">
+      <section class="section">
+        <div class="rail-heading">
+          <span>角色（3）</span>
+          <span class="plus" aria-hidden="true">+</span>
+        </div>
+        <div class="role-list">
+          <div class="role-item">
+            <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="角色1">
+            <div class="role-copy">
+              <p class="role-name"><strong>角色1</strong></p>
+              <p class="role-desc">姓名待填<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag">职责待填</span>
+            </div>
+          </div>
+          <div class="role-item">
+            <img class="avatar dev" src="./avatars/dev-ajie.png" alt="角色2">
+            <div class="role-copy">
+              <p class="role-name dev"><strong>角色2</strong></p>
+              <p class="role-desc">姓名待填<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag dev">职责待填</span>
+            </div>
+          </div>
+          <div class="role-item">
+            <img class="avatar qa" src="./avatars/qa-xiaohui.png" alt="角色3">
+            <div class="role-copy">
+              <p class="role-name qa"><strong>角色3</strong></p>
+              <p class="role-desc">姓名待填<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag qa">职责待填</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">任务文件</h2>
+        <ul class="link-list">
+          <li>
+            <a class="doc-link" href="./goal.md">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>goal.md</span>
+            </a>
+          </li>
+          <li>
+            <a class="doc-link" href="./session-prompt.md">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>session-prompt.md</span>
+            </a>
+          </li>
+          <li>
+            <a class="doc-link" href="../../workflows/default/workflow.md">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>workflow.md</span>
+            </a>
+          </li>
+          <li>
+            <a class="doc-link" href="../../workflows/default/roles.json">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>roles.json</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <div class="rail-spacer"></div>
+    </aside>
+
+    <main class="main" aria-label="工作聊天记录">
+      <div class="channel-intro">
+        <div class="date">今天 5月17日（周五）</div>
+      </div>
+
+      <ol class="chat-log" id="chat-log">
+        <li class="message pm" data-role="pm" data-slice="S1" data-status="kickoff">
+          <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="角色">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker pm">角色1</span>
+              <strong>姓名待填</strong>
+              <time datetime="YYYY-MM-DDTHH:mm:ss+08:00">HH:mm</time>
+            </header>
+            <p><span class="mention">@下一角色</span> 这里写第一条 workflow 步骤、范围边界、交付物和 handoff 要求。</p>
+            <p><span class="highlight">后续 session 追加消息时，复制本文件底部的 message template，并插入到 CHAT_APPEND_ANCHOR 前。</span></p>
+          </article>
+          <span class="badge blue">S1</span>
+        </li>
+
+        <!-- CHAT_APPEND_ANCHOR: append new visible chat messages above this line. -->
+      </ol>
+
+      <div class="readonly-bar" aria-label="只读说明">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v10H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>只读模式：三个 session 将继续在此频道追加进度，所有记录对老板可见。</span>
+        <span>只读</span>
+      </div>
+    </main>
+
+    <aside class="right-rail" id="right-rail" aria-label="验收摘要">
+      <section class="section progress-section" id="goal-progress" data-progress="5" data-progress-note="Owner 已创建任务，等待第一轮拆解和派发。">
+        <div class="progress-head">
+          <h2 class="section-title" style="margin:0;">任务进度</h2>
+          <strong class="progress-value">5%</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill"></div>
+        </div>
+        <p class="progress-note">Owner 已创建任务，等待第一轮拆解和派发。</p>
+      </section>
+
+      <section class="section" id="work-duration">
+        <div class="progress-head">
+          <h2 class="section-title" style="margin:0;">工作时长</h2>
+          <strong class="duration-value" id="work-duration-value">--</strong>
+        </div>
+        <dl class="side-kv">
+          <div><dt>创建：</dt><dd id="work-duration-start">--</dd></div>
+          <div><dt>最后对话：</dt><dd id="work-duration-end">--</dd></div>
+        </dl>
+      </section>
+
+      <section class="section" id="repo-section">
+        <div class="repo-head">
+          <h2 class="section-title" style="margin:0;">参与项目</h2>
+          <span class="repo-mode" id="repo-mode">读取中</span>
+        </div>
+        <ul class="repo-access-list" id="repo-access-list">
+          <li class="repo-access-item">
+            <div class="repo-access-top">
+              <span>读取中</span>
+              <span class="repo-access read">read</span>
+            </div>
+            <div class="repo-path">./meta.json</div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">当前切片：S1 <span class="badge blue">S1</span></h2>
+        <h3 class="section-title">切片标题待填</h3>
+        <p class="explain">这里写当前切片的一句话目标。</p>
+        <dl class="side-kv" style="margin-top: 18px;">
+          <div><dt>状态：</dt><dd><span class="badge amber">planning</span></dd></div>
+          <div><dt>负责人：</dt><dd>待填写</dd></div>
+          <div><dt>下一角色：</dt><dd>待填写</dd></div>
+        </dl>
+      </section>
+
+      <section class="section">
+        <div class="todo-title">
+          <h2 class="section-title" style="margin:0;">未解决问题</h2>
+          <span class="small-count">0</span>
+        </div>
+        <ul class="todo-list">
+          <li>
+            <span class="badge amber">none</span>
+            <div>暂无未解决问题。出现卡点时由对应 session 在这里同步摘要。</div>
+            <div class="muted">详细讨论仍以聊天记录为准。</div>
+          </li>
+        </ul>
+      </section>
+
+    </aside>
+  </div>
+
+  <div class="floating-actions" aria-label="页面快捷操作">
+    <button class="refresh-fab" id="scroll-bottom" type="button" aria-label="滚动到最底部">
+      <span class="refresh-icon" aria-hidden="true">↓</span>
+      <span>到底</span>
+    </button>
+    <button class="refresh-fab" id="room-refresh" type="button" aria-label="刷新聊天室">
+      <span class="refresh-icon" aria-hidden="true">↻</span>
+      <span>刷新</span>
+    </button>
+  </div>
+  <div class="refresh-toast" id="refresh-toast" hidden>已刷新</div>
+
+  <dialog class="detail-dialog" id="role-dialog">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="role-dialog-title">角色详情</h2>
+      <button class="text-button" type="button" id="role-dialog-close">关闭</button>
+    </div>
+    <div class="dialog-body" id="role-dialog-body"></div>
+  </dialog>
+
+  <template id="pm-message-template">
+    <li class="message pm" data-role="pm" data-slice="S1" data-status="handoff">
+      <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="角色">
+      <article class="message-main">
+        <header class="message-head">
+          <span class="speaker pm">角色</span>
+          <strong>姓名</strong>
+          <time datetime="YYYY-MM-DDTHH:mm:ss+08:00">HH:mm</time>
+        </header>
+        <p><span class="mention">@下一角色</span> 写清当前步骤、范围、交付物、证据和下一步。</p>
+      </article>
+      <span class="badge blue">S1</span>
+    </li>
+  </template>
+
+  <template id="dev-message-template">
+    <li class="message dev" data-role="dev" data-slice="S1" data-status="progress">
+      <img class="avatar dev" src="./avatars/dev-ajie.png" alt="角色">
+      <article class="message-main">
+        <header class="message-head">
+          <span class="speaker dev">角色</span>
+          <strong>姓名</strong>
+          <time datetime="YYYY-MM-DDTHH:mm:ss+08:00">HH:mm</time>
+        </header>
+        <p><span class="mention">@下一角色</span> 写清本步骤进度、产物、检查结果、风险或需要决策的问题。</p>
+        <pre>$ command
+result</pre>
+      </article>
+      <span class="badge green">progress</span>
+    </li>
+  </template>
+
+  <template id="qa-message-template">
+    <li class="message qa" data-role="qa" data-slice="S1" data-status="pass">
+      <img class="avatar qa" src="./avatars/qa-xiaohui.png" alt="角色">
+      <article class="message-main">
+        <header class="message-head">
+          <span class="speaker qa">角色</span>
+          <strong>姓名</strong>
+          <time datetime="YYYY-MM-DDTHH:mm:ss+08:00">HH:mm</time>
+        </header>
+        <p><span class="mention">@下一角色</span> 写清检查结果、环境、步骤、证据、缺陷或 closeout 步骤。</p>
+      </article>
+      <span class="badge pass">pass</span>
+    </li>
+  </template>
+  <script>
+    const statePrefix = `delivery-room:${location.pathname}`;
+    const mainScroll = document.querySelector('.main');
+    const rightRail = document.getElementById('right-rail');
+    const rightToggle = document.getElementById('right-rail-toggle');
+
+    function setStored(key, value) {
+      try {
+        localStorage.setItem(`${statePrefix}:${key}`, value);
+      } catch {}
+    }
+
+    function getStored(key) {
+      try {
+        return localStorage.getItem(`${statePrefix}:${key}`);
+      } catch {
+        return null;
+      }
+    }
+
+    function applyRightCollapsed(collapsed) {
+      document.body.classList.toggle('right-collapsed', collapsed);
+      rightToggle.textContent = collapsed ? '展开右栏' : '收起右栏';
+      rightToggle.setAttribute('aria-expanded', String(!collapsed));
+      setStored('right-collapsed-v2', collapsed ? '1' : '0');
+    }
+
+    function saveScrollState() {
+      if (mainScroll) setStored('main-scroll', String(mainScroll.scrollTop));
+      if (rightRail) setStored('right-scroll', String(rightRail.scrollTop));
+    }
+
+    function restoreScrollState() {
+      if (mainScroll && getStored('main-scroll')) mainScroll.scrollTop = Number(getStored('main-scroll')) || 0;
+      if (rightRail && getStored('right-scroll')) rightRail.scrollTop = Number(getStored('right-scroll')) || 0;
+    }
+
+    function scrollMainToBottom() {
+      if (mainScroll) mainScroll.scrollTop = mainScroll.scrollHeight;
+      saveScrollState();
+    }
+
+    function updateMessageCount() {
+      document.getElementById('message-count').textContent = String(document.querySelectorAll('#chat-log > .message').length);
+    }
+
+    function updateProgress() {
+      const panel = document.getElementById('goal-progress');
+      if (!panel) return;
+      const raw = Number(panel.dataset.progress || 0);
+      const percent = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 0));
+      const label = `${percent}%`;
+      panel.querySelector('.progress-value').textContent = label;
+      panel.querySelector('.progress-fill').style.width = label;
+      const note = panel.dataset.progressNote || panel.querySelector('.progress-note')?.textContent || '';
+      const noteNode = panel.querySelector('.progress-note');
+      if (noteNode) noteNode.textContent = note;
+      const header = document.getElementById('header-progress');
+      if (header) header.textContent = label;
+    }
+
+    function parseDateTime(value) {
+      const raw = String(value || '').trim();
+      if (!raw || raw.startsWith('YYYY')) return null;
+      let normalized = raw.replace(' ', 'T');
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(normalized)) normalized += ':00+08:00';
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(normalized)) normalized += '+08:00';
+      const date = new Date(normalized);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function dateFromGoalId() {
+      const id = document.getElementById('request-title')?.textContent || '';
+      const match = id.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);
+      if (!match) return null;
+      return parseDateTime(`${match[1]}-${match[2]}-${match[3]} ${match[4]}:${match[5]}`);
+    }
+
+    function timeOnDate(text, baseDate) {
+      const match = String(text || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!match || !baseDate) return null;
+      const date = new Date(baseDate);
+      date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+      if (date < baseDate) date.setDate(date.getDate() + 1);
+      return date;
+    }
+
+    function formatDateTime(date) {
+      if (!date) return '--';
+      const pad = (value) => String(value).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatDuration(ms) {
+      const total = Math.max(0, Math.round(ms / 60000));
+      const days = Math.floor(total / 1440);
+      const hours = Math.floor((total % 1440) / 60);
+      const minutes = total % 60;
+      if (days) return `${days}天${hours}小时${minutes}分钟`;
+      if (hours) return `${hours}小时${minutes}分钟`;
+      return `${minutes}分钟`;
+    }
+
+    function updateWorkDuration() {
+      const start = parseDateTime(goalMeta.createdAt) || dateFromGoalId();
+      if (!start) return;
+      const messageDates = Array.from(document.querySelectorAll('#chat-log > .message time'))
+        .map((node) => parseDateTime(node.getAttribute('datetime')) || timeOnDate(node.textContent, start))
+        .filter(Boolean);
+      const fallbackEnd = parseDateTime(goalMeta.updatedAt) || parseDateTime(document.getElementById('last-updated')?.textContent) || start;
+      const end = messageDates.length ? new Date(Math.max(...messageDates.map((date) => date.getTime()))) : fallbackEnd;
+      document.getElementById('work-duration-value').textContent = formatDuration(end - start);
+      document.getElementById('work-duration-start').textContent = formatDateTime(start);
+      document.getElementById('work-duration-end').textContent = formatDateTime(end);
+    }
+
+    let workspaceMeta = {};
+    let goalMeta = {};
+
+    function renderGoalRepos(meta) {
+      const repos = Array.isArray(meta.repos) && meta.repos.length ? meta.repos : [{
+        name: workspaceMeta.workspaceName || '当前项目',
+        path: workspaceMeta.workspacePath || '见工作区路径',
+        access: 'write',
+      }];
+      const list = document.getElementById('repo-access-list');
+      const mode = document.getElementById('repo-mode');
+      if (!list || !mode) return;
+      mode.textContent = repos.length > 1 ? '跨项目' : '单项目';
+      list.innerHTML = repos.map((repo) => {
+        const access = repo.access === 'write' ? 'write' : 'read';
+        const name = repo.name || (repo.path || '').split('/').filter(Boolean).at(-1) || 'repo';
+        return `<li class="repo-access-item">
+          <div class="repo-access-top">
+            <span>${escapeHtml(name)}</span>
+            <span class="repo-access ${access}">${access}</span>
+          </div>
+          <div class="repo-path">${escapeHtml(repo.path || '')}</div>
+        </li>`;
+      }).join('');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('refresh-toast');
+      toast.textContent = text;
+      toast.hidden = false;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { toast.hidden = true; }, 1500);
+    }
+
+    function fileHrefFromText(text) {
+      const value = text.trim().replace(/^[\x60'"]+|[\x60'"]+$/g, '').replace(/[),，。；;]+$/g, '');
+      if (!/\.(md|html|json|txt|log|png|jpe?g|webp|svg|ts|tsx|js|mjs|css|scss|py|ya?ml)$/i.test(value)) return '';
+      const normalized = value.replace(/\\/g, '/').replace(/^\.\//, '');
+      const marker = '.d-room/';
+      const markerIndex = normalized.indexOf(marker);
+      if (markerIndex >= 0) return encodeURI(`../../${normalized.slice(markerIndex + marker.length)}`);
+      if (/^(goals|workflows|roles|assets)\//.test(normalized)) return encodeURI(`../../${normalized}`);
+      if (/^(rooms|meta)\.json$|^usage\.md$/.test(normalized)) return encodeURI(`../../${normalized}`);
+      if (!normalized.includes('/')) return encodeURI(normalized);
+      return '';
+    }
+
+    function enhanceFileLinks(root = document) {
+      root.querySelectorAll('.message code, .channel-intro code').forEach((code) => {
+        if (code.closest('a')) return;
+        const href = fileHrefFromText(code.textContent || '');
+        if (!href) return;
+        const link = document.createElement('a');
+        link.className = 'file-link';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.title = '新窗口打开文件';
+        code.parentNode.insertBefore(link, code);
+        link.appendChild(code);
+      });
+    }
+
+    fetch('../../meta.json')
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((meta) => {
+        workspaceMeta = meta || {};
+        const workspaceName = document.getElementById('workspace-name');
+        if (workspaceName && meta.workspaceName) {
+          workspaceName.textContent = meta.workspaceName;
+          workspaceName.title = meta.workspacePath || meta.workspaceName;
+        }
+        renderGoalRepos(goalMeta);
+        updateWorkDuration();
+      })
+      .catch(() => {});
+
+    fetch('./meta.json')
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((meta) => {
+        goalMeta = meta || {};
+        renderGoalRepos(goalMeta);
+        updateWorkDuration();
+      })
+      .catch(() => {
+        renderGoalRepos({ repos: [] });
+        updateWorkDuration();
+      });
+
+    const storedCollapsed = getStored('right-collapsed-v2');
+    applyRightCollapsed(storedCollapsed === null ? false : storedCollapsed === '1');
+    requestAnimationFrame(() => {
+      const navType = performance.getEntriesByType('navigation')[0]?.type;
+      if (navType === 'reload' && getStored('main-scroll') !== null) {
+        restoreScrollState();
+      } else {
+        scrollMainToBottom();
+      }
+    });
+    mainScroll?.addEventListener('scroll', saveScrollState, { passive: true });
+    rightRail?.addEventListener('scroll', saveScrollState, { passive: true });
+    window.addEventListener('beforeunload', saveScrollState);
+
+    rightToggle.addEventListener('click', () => {
+      applyRightCollapsed(!document.body.classList.contains('right-collapsed'));
+    });
+
+    document.getElementById('scroll-bottom').addEventListener('click', () => {
+      scrollMainToBottom();
+      showToast('已滚动到底部');
+    });
+
+    document.getElementById('room-refresh').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const previousRightScroll = rightRail?.scrollTop || 0;
+      const wasCollapsed = document.body.classList.contains('right-collapsed');
+      button.disabled = true;
+      try {
+        const response = await fetch(`${location.pathname}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        for (const selector of ['.channel-intro', '#chat-log', '#right-rail']) {
+          const current = document.querySelector(selector);
+          const fresh = doc.querySelector(selector);
+          if (current && fresh) current.innerHTML = fresh.innerHTML;
+        }
+        enhanceFileLinks();
+        for (const selector of ['#request-title', '#workflow-name', '#header-slice', '#last-updated']) {
+          const current = document.querySelector(selector);
+          const fresh = doc.querySelector(selector);
+          if (current && fresh) current.textContent = fresh.textContent;
+        }
+        updateMessageCount();
+        updateProgress();
+        updateWorkDuration();
+        applyRightCollapsed(wasCollapsed);
+        if (rightRail) rightRail.scrollTop = previousRightScroll;
+        scrollMainToBottom();
+        saveScrollState();
+        showToast('已刷新到最新消息');
+      } catch (error) {
+        showToast('刷新失败');
+        console.error(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function openRoleDialog(path, title) {
+      const dialog = document.getElementById('role-dialog');
+      document.getElementById('role-dialog-title').textContent = title || '角色详情';
+      const body = document.getElementById('role-dialog-body');
+      try {
+        const response = await fetch(path, { cache: 'no-store' });
+        body.innerHTML = `<pre>${escapeHtml(response.ok ? await response.text() : '暂无角色文档。')}</pre>`;
+      } catch {
+        body.innerHTML = '<pre>暂无角色文档。</pre>';
+      }
+      dialog.showModal();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.querySelector('.role-list')?.addEventListener('click', (event) => {
+      const role = event.target.closest('[data-role-path]');
+      if (!role) return;
+      openRoleDialog(role.dataset.rolePath, `${role.dataset.roleTitle || '角色'} · roles.md`);
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('.doc-link, .goal-link');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openRoleDialog(link.getAttribute('href'), `${link.textContent.trim()} · 文件预览`);
+    });
+
+    document.getElementById('role-dialog-close').addEventListener('click', () => {
+      document.getElementById('role-dialog').close();
+    });
+    document.getElementById('role-dialog').addEventListener('click', (event) => {
+      if (event.target.id === 'role-dialog') event.target.close();
+    });
+
+    enhanceFileLinks();
+    updateMessageCount();
+    updateProgress();
+    updateWorkDuration();
+  </script>
+</body>
+</html>
