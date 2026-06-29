@@ -6,14 +6,6 @@
 
 D·room 不是自动化交付平台。它做一件小事：把多角色协作过程沉淀成本地、可旁观、可复盘的房间。
 
-## 能做什么
-
-- 在项目里生成 `.d-room/`，保存角色、工作流、目标和聊天室。
-- 在 `~/.d-room/` 提供一个全局入口，聚合多个项目的对话。
-- 支持 `init`、`plan`、`say`、`serve` 四个命令。
-- 当前收到目标的会话就是 Owner，不额外新开 Owner session。
-- 下游角色完成后必须更新 `room.html`，再 handoff 给下一个角色。
-
 ## 安装
 
 需要 Node.js 18+。不需要 `npm install`。
@@ -26,24 +18,12 @@ cd delivery-room-workflow
 node scripts/install.mjs codex
 ```
 
-默认安装到：
-
-```text
-$HOME/.codex/skills/delivery-room-workflow
-```
-
 ### Claude Code
 
 ```bash
 git clone https://github.com/jokingzhang/delivery-room-workflow.git
 cd delivery-room-workflow
 node scripts/install.mjs claude
-```
-
-默认安装到：
-
-```text
-$HOME/.claude/skills/delivery-room-workflow
 ```
 
 ### 同时安装
@@ -54,7 +34,7 @@ cd delivery-room-workflow
 node scripts/install.mjs both
 ```
 
-### 不用 Git，直接下载
+不用 Git 也可以直接下载：
 
 ```bash
 curl -L https://github.com/jokingzhang/delivery-room-workflow/archive/refs/heads/main.zip -o delivery-room-workflow.zip
@@ -63,14 +43,47 @@ cd delivery-room-workflow-main
 node scripts/install.mjs both
 ```
 
-## 快速开始
+## 使用
 
-在你要管理的项目根目录运行：
+一般只有两步，而且都用自然语言调用。
+
+### 1. 初始化项目
+
+在你要管理的项目里，让 Codex / Claude Code 使用这个 skill 初始化角色和 workflow：
+
+```text
+使用 $delivery-room-workflow 初始化当前项目。
+角色包括 PM、研发、测试。
+PM 负责拆解目标、控制范围和 Owner 决策；
+研发负责实现和自测；
+测试负责验收、证据沉淀和质量把关。
+工作流是 PM -> 研发 -> PM -> 测试 -> PM。
+```
+
+初始化后，项目里会出现 `.d-room/`，保存角色、workflow 和后续目标房间。
+
+### 2. 执行一个目标
+
+之后直接描述目标，让 skill 创建房间并按 workflow 推进：
+
+```text
+使用 $delivery-room-workflow 执行目标：
+把当前项目的登录页错误提示改得更清楚，并让测试给出验收结论。
+```
+
+如果你只想先看风险和需要决策的点，不想立刻派发执行，可以这样说：
+
+```text
+使用 $delivery-room-workflow 的 plan 模式预读这个目标：
+把当前项目的登录页错误提示改得更清楚。
+先列出需要我决策的点，不要开始实现。
+```
+
+## 打开聊天室
+
+启动本地只读入口：
 
 ```bash
-node ~/.codex/skills/delivery-room-workflow/scripts/init.mjs
-node ~/.codex/skills/delivery-room-workflow/scripts/plan.mjs "先阅读这个需求，只列出需要 Owner 决策的点，不派发执行。"
-node ~/.codex/skills/delivery-room-workflow/scripts/say.mjs "把这个需求按当前 workflow 创建成一个协作房间。"
 node ~/.codex/skills/delivery-room-workflow/scripts/serve.mjs
 ```
 
@@ -79,21 +92,6 @@ node ~/.codex/skills/delivery-room-workflow/scripts/serve.mjs
 ```text
 http://127.0.0.1:8787/
 ```
-
-## 命令
-
-```bash
-node scripts/init.mjs
-node scripts/plan.mjs "需求"
-node scripts/say.mjs "需求"
-node scripts/say.mjs --workflow default "需求"
-node scripts/serve.mjs
-```
-
-- `init`：初始化当前项目的角色和 workflow。
-- `plan`：只预读需求，列出决策点，不派发下游角色。
-- `say`：创建一个正常目标房间。
-- `serve`：启动本地只读入口。
 
 ## 界面预览
 
