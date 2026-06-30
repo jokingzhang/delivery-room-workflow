@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>需求：用户注册优化（proj-0421）</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1f2937;
+      --text-strong: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --line-soft: #eef0f3;
+      --blue: #3b82f6;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --purple: #9333ea;
+      --purple-soft: #f3e8ff;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --code: #242b33;
+      --code-text: #e5edf5;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover,
+    a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      padding: 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 18px;
+      font-weight: 820;
+      letter-spacing: 0;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .menu-icon,
+    .share-icon {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      color: #4b5563;
+      flex: 0 0 auto;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hash {
+      color: #4b5563;
+      font-weight: 780;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .header-meta strong {
+      color: var(--text-strong);
+      font-weight: 780;
+    }
+
+    .eye {
+      display: inline-flex;
+      width: 18px;
+      height: 18px;
+      vertical-align: -4px;
+    }
+
+    .status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      border: 1px solid #cfe8d8;
+      border-radius: 6px;
+      background: #f2fbf6;
+      color: #166534;
+      padding: 3px 10px;
+      font-weight: 760;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 208px minmax(620px, 1fr) 274px;
+      width: min(1440px, 100%);
+      margin: 0 auto;
+    }
+
+    .left-rail,
+    .right-rail {
+      min-height: calc(100vh - 56px);
+      padding: 22px 18px;
+    }
+
+    .left-rail {
+      border-right: 1px solid var(--line);
+    }
+
+    .right-rail {
+      border-left: 1px solid var(--line);
+    }
+
+    .main {
+      min-width: 0;
+      padding: 0 18px 54px;
+    }
+
+    .section {
+      border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 26px;
+      margin-bottom: 26px;
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 820;
+    }
+
+    .rail-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 720;
+    }
+
+    .plus {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      color: #4b5563;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .doc-link {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    .doc-icon {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+
+    .role-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .role-item {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+    }
+
+    .role-copy {
+      min-width: 0;
+    }
+
+    .role-name {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 14px;
+      font-weight: 820;
+    }
+
+    .role-name strong {
+      color: #2563eb;
+      font-size: 16px;
+    }
+
+    .role-name.dev strong {
+      color: #15803d;
+    }
+
+    .role-name.qa strong {
+      color: #7e22ce;
+    }
+
+    .role-desc {
+      margin: 4px 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .role-online {
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      border-radius: 4px;
+      background: var(--blue-soft);
+      color: #2563eb;
+      padding: 4px 7px;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+
+    .role-tag.dev {
+      background: var(--green-soft);
+      color: #15803d;
+    }
+
+    .role-tag.qa {
+      background: var(--purple-soft);
+      color: #7e22ce;
+    }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid #d8dee8;
+      background: #f8fafc;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .channel-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 18px 8px 16px;
+      margin-bottom: 0;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 620;
+    }
+
+    .role-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 9px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 620;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .dot.dev {
+      background: var(--green);
+    }
+
+    .dot.qa {
+      background: var(--purple);
+    }
+
+    .chat-log {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .message {
+      position: relative;
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 18px 10px 20px 0;
+    }
+
+    .message:last-child {
+      border-bottom: 0;
+    }
+
+    .message > .badge {
+      align-self: start;
+      justify-self: end;
+    }
+
+    .message-main {
+      min-width: 0;
+    }
+
+    .message-head {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 5px;
+    }
+
+    .speaker {
+      font-size: 16px;
+      font-weight: 820;
+    }
+
+    .speaker.pm {
+      color: #2563eb;
+    }
+
+    .speaker.dev {
+      color: #15803d;
+    }
+
+    .speaker.qa {
+      color: #7e22ce;
+    }
+
+    time {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 560;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+
+    .badge.blue {
+      background: var(--blue);
+      color: white;
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: #166534;
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      color: #8a5a00;
+    }
+
+    .badge.red {
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .badge.pass {
+      background: var(--green-soft);
+      color: #166534;
+    }
+
+    .mention {
+      display: inline-flex;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: #2563eb;
+      padding: 0 5px;
+      font-weight: 760;
+    }
+
+    .highlight {
+      border-radius: 6px;
+      background: var(--amber-soft);
+      padding: 3px 7px;
+    }
+
+    .message p {
+      margin: 0 0 7px;
+    }
+
+    .message ul,
+    .message ol {
+      margin: 7px 0 0;
+      padding-left: 22px;
+    }
+
+    .message li {
+      margin: 2px 0;
+    }
+
+    .attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .attachment .doc-icon {
+      margin: 0;
+      width: 23px;
+      height: 23px;
+    }
+
+    .file-size,
+    .reaction {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 520;
+    }
+
+    .reactions {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-left: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    pre {
+      max-width: 620px;
+      overflow-x: auto;
+      border-radius: 6px;
+      background: var(--code);
+      color: var(--code-text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.48;
+      margin: 8px 0 10px;
+      padding: 12px 14px;
+      white-space: pre;
+    }
+
+    .shot {
+      width: 350px;
+      max-width: 100%;
+      border: 1px solid #dbe1ea;
+      border-radius: 6px;
+      background: #eef2f7;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .mock-form {
+      display: grid;
+      gap: 7px;
+      width: 160px;
+      opacity: 0.72;
+    }
+
+    .mock-input {
+      height: 22px;
+      border-radius: 4px;
+      background: #d7dde6;
+    }
+
+    .mock-dialog {
+      position: absolute;
+      transform: translate(148px, -76px);
+      width: 144px;
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
+      background: white;
+      padding: 18px 16px 12px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .mock-button {
+      display: inline-block;
+      margin-top: 13px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: white;
+      padding: 5px 16px;
+      font-size: 12px;
+    }
+
+    .side-kv {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .side-kv div {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 8px;
+    }
+
+    .side-kv dt {
+      color: var(--text);
+      font-weight: 520;
+    }
+
+    .side-kv dd {
+      margin: 0;
+      color: var(--text-strong);
+      font-weight: 680;
+    }
+
+    .todo-list,
+    .link-list,
+    .check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+    }
+
+    .todo-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .small-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: #fbbf24;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .check-list .ok {
+      color: #15803d;
+      font-weight: 780;
+    }
+
+    .evidence-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .evidence-item .doc-icon {
+      width: 23px;
+      height: 23px;
+      margin-top: 1px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 520;
+    }
+
+    .explain {
+      margin: 0;
+      color: #4b5563;
+      font-size: 15px;
+    }
+
+    .rail-spacer {
+      min-height: 360px;
+    }
+
+    .rail-actions {
+      display: grid;
+      gap: 12px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 16px;
+      color: #4b5563;
+      font-size: 14px;
+    }
+
+    .rail-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 32px;
+    }
+
+    .rail-action svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .readonly-bar {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f9fafb;
+      color: var(--muted);
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .readonly-bar svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .right-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-header {
+        position: static;
+        align-items: flex-start;
+        flex-direction: column;
+        min-height: auto;
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      .left-rail {
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 18px;
+      }
+
+      .main {
+        padding: 0 16px 18px;
+      }
+
+      .channel-intro {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-left: 0;
+      }
+
+      .message {
+        grid-template-columns: 42px minmax(0, 1fr);
+        padding-right: 0;
+      }
+
+      .message > .badge {
+        grid-column: 2;
+        justify-self: start;
+      }
+
+      pre {
+        max-width: calc(100vw - 92px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    AGENT UPDATE CONTRACT
+    1. This file is read-only for the owner; do not add a visible input box.
+    2. PM/DEV/QA append one <li class="message ..."> before CHAT_APPEND_ANCHOR for every meaningful update.
+    3. Every message must include time, role, slice/status, what happened, evidence, and next step.
+    4. Keep key links and acceptance facts mirrored in the left/right rails.
+  -->
+
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="title-wrap">
+        <span class="hash">#</span>
+        <h1 id="request-title">proj-0421-用户注册优化</h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-meta" aria-label="页面状态">
+        <span class="status-live"><span class="dot dev"></span>进行中</span>
+        <span>当前切片：<strong>S1 最小主流程（注册-短信验证-创建账号）</strong></span>
+        <span>最后更新：<strong id="last-updated">10:42</strong></span>
+        <span>
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          老板可见
+        </span>
+      </div>
+      <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-rail" aria-label="角色与相关文档">
+      <section class="section">
+        <div class="rail-heading">
+          <span>角色（3）</span>
+          <span class="plus" aria-hidden="true">+</span>
+        </div>
+        <div class="role-list">
+          <div class="role-item">
+            <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="PM 小雨">
+            <div class="role-copy">
+              <p class="role-name"><strong>PM</strong></p>
+              <p class="role-desc">小雨<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag">需求拆解 & 进度把控</span>
+            </div>
+          </div>
+          <div class="role-item">
+            <img class="avatar dev" src="./avatars/dev-ajie.png" alt="研发 阿杰">
+            <div class="role-copy">
+              <p class="role-name dev"><strong>研发</strong></p>
+              <p class="role-desc">阿杰<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag dev">后端实现 & 技术落地</span>
+            </div>
+          </div>
+          <div class="role-item">
+            <img class="avatar qa" src="./avatars/qa-xiaohui.png" alt="QA 小慧">
+            <div class="role-copy">
+              <p class="role-name qa"><strong>QA</strong></p>
+              <p class="role-desc">小慧<br><span class="role-online">● 在线</span></p>
+              <span class="role-tag qa">测试验证 & 质量把关</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">相关文档</h2>
+        <ul class="link-list">
+          <li>
+            <a class="doc-link" href="#" id="prd-link">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>REQ-1201 用户注册优化需求文档</span>
+            </a>
+          </li>
+          <li><a href="#">Figma 设计稿</a></li>
+          <li><a href="#">API 文档</a></li>
+          <li><a href="#">Grafana 监控面板</a></li>
+        </ul>
+      </section>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-actions" aria-label="频道操作">
+        <div class="rail-action">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>筛选</span>
+        </div>
+        <div class="rail-action">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 3.5-.2-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V22h-4v-.4a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.2.1-2-3.5.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2-3.5.2.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V2h4v.4a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.2-.1 2 3.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.5v4h-.5a1.7 1.7 0 0 0-1.1 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>通知设置</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="工作聊天记录">
+      <div class="channel-intro">
+        <div class="date">今天 5月17日（周五）</div>
+      </div>
+
+      <ol class="chat-log" id="chat-log">
+        <li class="message pm" data-role="pm" data-slice="S1" data-status="handoff">
+          <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="PM 小雨">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker pm">PM</span>
+              <strong>小雨</strong>
+              <time datetime="2026-05-17T09:15:00+08:00">09:15</time>
+            </header>
+            <p><span class="mention">@研发</span> S1 只做最小主流程：注册 -> 短信验证 -> 创建账号 -> 进入首页。</p>
+            <p>不要扩大范围：不做第三方登录，不做邀请，不开启风控策略。</p>
+            <p>验收口径已明确，<span class="mention">@QA</span> 看下是否有补充。</p>
+            <a class="attachment" href="#">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>S1-需求说明-最小主流程.md</span>
+              <span class="file-size">1.8 KB</span>
+            </a>
+            <span class="reactions">赞 1 <span aria-hidden="true">|</span> 已读 3</span>
+          </article>
+          <span class="badge blue">S1</span>
+        </li>
+
+        <li class="message dev" data-role="dev" data-slice="S1" data-status="needs-pm">
+          <img class="avatar dev" src="./avatars/dev-ajie.png" alt="研发 阿杰">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker dev">研发</span>
+              <strong>阿杰</strong>
+              <time datetime="2026-05-17T09:27:00+08:00">09:27</time>
+            </header>
+            <p><span class="mention">@PM</span> 已确认入口文件，按最小范围实现。</p>
+            <p>发现一个产品判断问题，需要 @PM 决策。</p>
+            <p><span class="highlight">问题：同一手机号已注册时，是否允许直接登录？还是阻止并提示？</span></p>
+          </article>
+          <span class="badge amber">needs PM decision</span>
+        </li>
+
+        <li class="message pm" data-role="pm" data-slice="S1" data-status="decision">
+          <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="PM 小雨">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker pm">PM</span>
+              <strong>小雨</strong>
+              <time datetime="2026-05-17T09:33:00+08:00">09:33</time>
+            </header>
+            <p><span class="mention">@研发</span> 决策：同一手机号已注册时，直接跳转到登录页（带提示文案：该手机号已注册，请登录）。</p>
+            <p>S1 不处理注册与登录的合并逻辑，保持最小实现。</p>
+          </article>
+          <span class="badge blue">S1</span>
+        </li>
+
+        <li class="message dev" data-role="dev" data-slice="S1" data-status="ready-for-qa">
+          <img class="avatar dev" src="./avatars/dev-ajie.png" alt="研发 阿杰">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker dev">研发</span>
+              <strong>阿杰</strong>
+              <time datetime="2026-05-17T09:48:00+08:00">09:48</time>
+            </header>
+            <p><span class="mention">@QA</span> 实现完成，提请验收。</p>
+            <ul>
+              <li>变更文件（6 个）</li>
+            </ul>
+            <pre>M  backend/api/auth/register.py
+A  backend/svc/sms/send_code.py
+A  backend/svc/user/create_user.py
+M  frontend/pages/register/index.tsx
+M  frontend/components/VerifyCode.tsx
+M  frontend/api/auth.ts</pre>
+            <ul>
+              <li>Checks run</li>
+            </ul>
+            <pre>$ make backend-test
+................................ OK (120 tests)
+$ make frontend-lint
+✔ No ESLint warnings
+$ make smoke
+✔ smoke passed (12 checks)</pre>
+          </article>
+          <span class="badge green">ready for QA</span>
+        </li>
+
+        <li class="message qa" data-role="qa" data-slice="S1" data-status="fail">
+          <img class="avatar qa" src="./avatars/qa-xiaohui.png" alt="QA 小慧">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker qa">QA</span>
+              <strong>小慧</strong>
+              <time datetime="2026-05-17T10:02:00+08:00">10:02</time>
+            </header>
+            <p><span class="mention">@研发</span> 真实环境验收 未通过（详见证据）。</p>
+            <ul>
+              <li><strong>发现步骤</strong></li>
+            </ul>
+            <ol>
+              <li>打开 /register，输入未注册手机号 13800000000</li>
+              <li>获取短信验证码，输入正确验证码</li>
+              <li>设置密码并提交</li>
+              <li>提示「创建失败」，页面提示模糊</li>
+            </ol>
+            <ul>
+              <li><strong>期望：</strong>账号创建成功，进入首页</li>
+              <li><strong>实际：</strong>返回 500，页面提示「创建失败，请重试」</li>
+              <li><strong>证据</strong></li>
+            </ul>
+            <pre>$ curl -X POST https://api-stg.example.com/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"mobile":"13800000000","code":"1234","password":"Abc12345"}'
+
+HTTP/1.1 500 Internal Server Error
+{
+  "code": "USER_CREATE_FAILED",
+  "message": "唯一索引冲突：mobile"
+}</pre>
+            <ul>
+              <li><strong>截图</strong></li>
+            </ul>
+            <div class="shot" aria-label="失败截图占位">
+              <div class="mock-form">
+                <div class="mock-input"></div>
+                <div class="mock-input"></div>
+                <div class="mock-input"></div>
+              </div>
+              <div class="mock-dialog">
+                <div>创建失败，请重试</div>
+                <span class="mock-button">确定</span>
+              </div>
+            </div>
+          </article>
+          <span class="badge red">fail</span>
+        </li>
+
+        <li class="message dev" data-role="dev" data-slice="S1" data-status="ready-for-qa">
+          <img class="avatar dev" src="./avatars/dev-ajie.png" alt="研发 阿杰">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker dev">研发</span>
+              <strong>阿杰</strong>
+              <time datetime="2026-05-17T10:22:00+08:00">10:22</time>
+            </header>
+            <p><span class="mention">@QA</span> 已修复，原因：并发下唯一索引未捕获，已增加幂等处理与异常映射。请再验收。</p>
+            <ul>
+              <li>修复 commit：<a href="#">a7c9d1b fix: handle duplicate mobile on register</a></li>
+              <li>smoke 结果</li>
+            </ul>
+            <pre>$ make smoke
+✔ 12/12 checks passed in 18.21s
+$ curl -X POST https://api-stg.example.com/api/auth/register ...
+HTTP/1.1 201 Created
+{"code":0,"message":"ok","data":{"uuid":100234}}</pre>
+          </article>
+          <span class="badge green">ready for QA</span>
+        </li>
+
+        <li class="message qa" data-role="qa" data-slice="S1" data-status="pass">
+          <img class="avatar qa" src="./avatars/qa-xiaohui.png" alt="QA 小慧">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker qa">QA</span>
+              <strong>小慧</strong>
+              <time datetime="2026-05-17T10:36:00+08:00">10:36</time>
+            </header>
+            <p><span class="mention">@PM</span> 验收通过。</p>
+            <ul>
+              <li><strong>环境：</strong>stg（https://stg.example.com） 浏览器：Chrome 124 网络：正常</li>
+              <li><strong>验收范围：</strong>S1 最小主流程（注册-短信验证-创建账号-进入首页）</li>
+              <li><strong>结论：</strong>通过，未见阻塞问题</li>
+              <li><strong>风险说明：</strong>短信通道在高并发下可能存在延迟，已在监控告警中覆盖</li>
+              <li><strong>人工验收步骤（供老板/产品复核）</strong></li>
+            </ul>
+            <ol>
+              <li>打开 <a href="#">https://stg.example.com/register</a></li>
+              <li>输入未注册手机号，获取验证码</li>
+              <li>输入验证码，设置密码（至少 8 位，含字母+数字）</li>
+              <li>提交后进入首页，右上角显示已登录用户</li>
+              <li>再次使用该手机号，跳转到登录页（提示：该手机号已注册，请登录）</li>
+            </ol>
+            <a class="attachment" href="#">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>stg-S1-验收记录-20250517-1036.mp4</span>
+              <span class="file-size">12.4 MB</span>
+            </a>
+            <span class="reactions">赞 2 <span aria-hidden="true">|</span> 已读 3</span>
+          </article>
+          <span class="badge pass">pass</span>
+        </li>
+
+        <li class="message pm" data-role="pm" data-slice="S1" data-status="ready">
+          <img class="avatar" src="./avatars/pm-xiaoyu.png" alt="PM 小雨">
+          <article class="message-main">
+            <header class="message-head">
+              <span class="speaker pm">PM</span>
+              <strong>小雨</strong>
+              <time datetime="2026-05-17T10:42:00+08:00">10:42</time>
+            </header>
+            <p>S1 标记为 <span class="badge blue">ready</span>，感谢 <span class="mention">@研发</span> <span class="mention">@QA</span>，推进效率很高。</p>
+            <p>下一步：准备进入 S2（登录态保持 + 忘记密码）拆分中，预计今日 14:00 之前完成切片与验收口径。</p>
+          </article>
+          <span class="badge blue">S1</span>
+        </li>
+
+        <!-- CHAT_APPEND_ANCHOR: append new chat messages above this line. -->
+      </ol>
+
+      <div class="readonly-bar" aria-label="只读说明">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v10H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>只读模式：三个 session 将继续在此频道追加进度，所有记录对老板可见。</span>
+        <span>只读</span>
+      </div>
+    </main>
+
+    <aside class="right-rail" aria-label="验收摘要">
+      <section class="section">
+        <h2 class="section-title">当前切片：S1 <span class="badge blue">S1</span></h2>
+        <h3 class="section-title">最小主流程</h3>
+        <p class="explain">注册-短信验证-创建账号</p>
+        <dl class="side-kv" style="margin-top: 18px;">
+          <div><dt>状态：</dt><dd><span class="badge pass">ready</span></dd></div>
+          <div><dt>负责人：</dt><dd>研发 阿杰</dd></div>
+          <div><dt>验收人：</dt><dd>QA 小慧</dd></div>
+          <div><dt>开始：</dt><dd>09:15</dd></div>
+          <div><dt>预计完成：</dt><dd>10:30</dd></div>
+          <div><dt>实际完成：</dt><dd>10:36</dd></div>
+          <div><dt>用时：</dt><dd>1h21m</dd></div>
+        </dl>
+      </section>
+
+      <section class="section">
+        <div class="todo-title">
+          <h2 class="section-title" style="margin:0;">未解决问题</h2>
+          <span class="small-count">1</span>
+        </div>
+        <ul class="todo-list">
+          <li>
+            <span class="badge amber">needs PM decision</span>
+            <div>（已解决）同一手机号已注册时如何处理？</div>
+            <div><strong>决策：</strong>跳转登录页（带提示）</div>
+            <div class="muted">PM 决策于 09:33</div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">验收状态（S1）</h2>
+        <ul class="check-list">
+          <li><span>需求拆解</span><span class="ok">PM</span></li>
+          <li><span>实现</span><span class="ok">研发</span></li>
+          <li><span>自测</span><span class="ok">研发</span></li>
+          <li><span>QA 验收</span><span class="ok">pass</span></li>
+          <li><span>人工验收步骤</span><span class="ok">提供</span></li>
+          <li><span>证据</span><span class="ok">附件/截图</span></li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">关键证据</h2>
+        <div class="role-list">
+          <a class="evidence-item" href="#">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>stg-S1-验收记录-20250517-1036.mp4<br><span class="muted">12.4 MB</span></span>
+          </a>
+          <a class="evidence-item" href="#">
+            <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>S1-需求说明-最小主流程.md<br><span class="muted">1.8 KB</span></span>
+          </a>
+          <a href="#">查看更多证据 ›</a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">上下文链接</h2>
+        <ul class="link-list">
+          <li>需求池：<a href="#">REQ-1201</a></li>
+          <li>设计稿：<a href="#">Figma 链接</a></li>
+          <li>接口文档：<a href="#">API 文档</a></li>
+          <li>监控面板：<a href="#">Grafana</a></li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">说明</h2>
+        <p class="explain">所有关键信息与决策沉淀在聊天记录中，老板只需阅读即可了解：推进是否认真、进度如何、卡点是什么、证据在哪里、下一步是谁。</p>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>

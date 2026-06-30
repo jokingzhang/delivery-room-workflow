@@ -105,6 +105,10 @@ function deleteRoom(workspace, roomId, res) {
   sendJson(res, 200, { ok: true, id: room.id || roomId });
 }
 
+function isProjectDocPath(relative) {
+  return /^docs\/.+\.(md|html|json|txt)$/i.test(relative.replace(/\\/g, '/'));
+}
+
 if (fs.existsSync(path.join(roomRoot, 'index.html'))) {
   syncGlobalPortal({ projectRoot, roomRoot });
 } else {
@@ -119,6 +123,15 @@ const server = http.createServer((req, res) => {
     const { workspace, relative } = workspaceRequest;
     if ((req.method === 'GET' || req.method === 'HEAD') && (!relative || relative === 'index.html')) {
       redirect(res, `/#${encodeURIComponent(workspace.id)}`);
+      return;
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && relative.startsWith('__project__/')) {
+      const projectRelative = relative.slice('__project__/'.length);
+      if (!isProjectDocPath(projectRelative)) {
+        send(res, 404, 'Not Found');
+        return;
+      }
+      serveFile(path.resolve(workspace.workspacePath), projectRelative, res);
       return;
     }
     if (req.method === 'DELETE' && relative.startsWith('api/rooms/')) {

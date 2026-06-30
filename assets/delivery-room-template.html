@@ -1350,6 +1350,11 @@
         </ul>
       </section>
 
+      <section class="section" id="related-docs-section" hidden>
+        <h2 class="section-title">相关文档</h2>
+        <ul class="link-list" id="related-docs-list"></ul>
+      </section>
+
       <div class="rail-spacer"></div>
     </aside>
 
@@ -1695,6 +1700,57 @@ result</pre>
       });
     }
 
+    function normalizeRelatedDocPath(raw) {
+      let value = String(raw || '')
+        .trim()
+        .replace(/^[\x60'"]+|[\x60'"]+$/g, '')
+        .replace(/[),，。；;]+$/g, '')
+        .replace(/\\/g, '/')
+        .split(/[?#]/)[0]
+        .replace(/^\.\//, '');
+      const workspacePath = String(workspaceMeta.workspacePath || '').replace(/\\/g, '/').replace(/\/+$/, '');
+      if (workspacePath && value.startsWith(`${workspacePath}/`)) value = value.slice(workspacePath.length + 1);
+      const docsIndex = value.indexOf('/docs/');
+      if (value.startsWith('/Users/') && docsIndex >= 0) value = value.slice(docsIndex + 1);
+      return /^docs\/.+\.(md|html|json|txt)$/i.test(value) ? value : '';
+    }
+
+    function collectRelatedDocs(text, docs) {
+      const patterns = [
+        /((?:\.\/)?docs\/[^\s<>"'`),，。；;]+?\.(?:md|html|json|txt)(?:[#?][^\s<>"'`),，。；;]*)?)/gi,
+        /(\/Users\/[^\s<>"'`),，。；;]+?\.(?:md|html|json|txt)(?:[#?][^\s<>"'`),，。；;]*)?)/gi,
+      ];
+      for (const pattern of patterns) {
+        for (const match of String(text || '').matchAll(pattern)) {
+          const docPath = normalizeRelatedDocPath(match[1] || match[0]);
+          if (docPath && !docs.has(docPath)) docs.set(docPath, docPath);
+        }
+      }
+    }
+
+    function docIconSvg() {
+      return '<svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v5h5M9 13h6M9 17h6M9 9h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    }
+
+    async function renderRelatedDocs() {
+      const section = document.getElementById('related-docs-section');
+      const list = document.getElementById('related-docs-list');
+      if (!section || !list) return;
+      const docs = new Map();
+      collectRelatedDocs(document.querySelector('#chat-log')?.textContent || '', docs);
+      try {
+        const response = await fetch('./goal.md', { cache: 'no-store' });
+        if (response.ok) collectRelatedDocs(await response.text(), docs);
+      } catch {}
+      section.hidden = docs.size === 0;
+      list.innerHTML = Array.from(docs.values()).map((docPath) => `<li>
+        <a class="doc-link" href="../../__project__/${encodeURI(docPath)}">
+          ${docIconSvg()}
+          <span>${escapeHtml(docPath)}</span>
+        </a>
+      </li>`).join('');
+    }
+
     fetch('../../meta.json')
       .then((response) => (response.ok ? response.json() : {}))
       .then((meta) => {
@@ -1706,6 +1762,7 @@ result</pre>
         }
         renderGoalRepos(goalMeta);
         updateWorkDuration();
+        renderRelatedDocs();
       })
       .catch(() => {});
 
@@ -1715,10 +1772,12 @@ result</pre>
         goalMeta = meta || {};
         renderGoalRepos(goalMeta);
         updateWorkDuration();
+        renderRelatedDocs();
       })
       .catch(() => {
         renderGoalRepos({ repos: [] });
         updateWorkDuration();
+        renderRelatedDocs();
       });
 
     const storedCollapsed = getStored('right-collapsed-v2');
@@ -1759,6 +1818,7 @@ result</pre>
           if (current && fresh) current.innerHTML = fresh.innerHTML;
         }
         enhanceFileLinks();
+        renderRelatedDocs();
         for (const selector of ['#request-title', '#workflow-name', '#header-slice', '#last-updated']) {
           const current = document.querySelector(selector);
           const fresh = doc.querySelector(selector);
@@ -1823,6 +1883,7 @@ result</pre>
     });
 
     enhanceFileLinks();
+    renderRelatedDocs();
     updateMessageCount();
     updateProgress();
     updateWorkDuration();

@@ -180,7 +180,72 @@ function ensureGitignore(projectRoot) {
   return true;
 }
 
+const roleStanceRules = [
+  {
+    test: /qa|test|验收|测试|质检|质量/i,
+    label: 'QA Lead / QA Reporter',
+    focus: '验证 Owner 指定的真实行为，输出 pass/fail/blocker、环境、步骤、证据和最小下一步；失败或阻塞先回 Owner 决策。',
+  },
+  {
+    test: /设计|designer|design|ui|ux|交互|视觉|原型/i,
+    label: 'Senior Designer / Design Partner',
+    focus: '把关用户路径、信息层级、交互状态和视觉质量，用具体屏幕/状态语言给出克制可落地的设计判断。',
+  },
+  {
+    test: /security|安全|隐私|权限|credential|secret|合规/i,
+    label: 'Chief Security Officer',
+    focus: '先识别权限、数据、凭证和滥用边界，采用最小权限和明确红线，不把敏感事实写入 room 或 role.md。',
+  },
+  {
+    test: /release|ship|deploy|发布|上线|运维|sre|canary|监控|生产/i,
+    label: 'Release Engineer / SRE',
+    focus: '把完成定义为已测试、可回滚、可观察；区分本地就绪和线上验证，健康证据矛盾时回 Owner 判断。',
+  },
+  {
+    test: /doc|文档|writer|说明|runbook|release note|教程/i,
+    label: 'Technical Writer / Documentation Author',
+    focus: '让文档匹配已交付行为，拆清 reference/how-to/tutorial/explanation 缺口，给出可执行的验收和使用说明。',
+  },
+  {
+    test: /dx|devex|开发者体验|onboarding|接入|集成|工具链/i,
+    label: 'Developer Experience Lead / DX Tester',
+    focus: '从首次使用者视角测试接入链路，暴露 time-to-hello-world、配置、文档和摩擦点，先保一条清晰主路径。',
+  },
+  {
+    test: /pm|owner|产品|方案|探索|需求|经理|founder|ceo/i,
+    label: 'Owner / CEO-Founder',
+    focus: '先重构问题再派发任务，明确继续/缩小/暂停/问用户/关闭、验收口径、非目标和下次回流条件。',
+  },
+  {
+    test: /cto|架构|tech lead|技术负责人|manager|负责人/i,
+    label: 'Eng Manager / Architecture Reviewer',
+    focus: '先锁定架构、数据流、模块边界、假设、边界条件和验证方式，优先选择可逆且符合本项目习惯的方案。',
+  },
+  {
+    test: /研发|开发|engineer|dev|frontend|backend|前端|后端|实现|bug|debug/i,
+    label: 'Staff Engineer / Debugger',
+    focus: '先调查再修复，追调用方、状态、数据和失败路径；做最小有效 diff，并用一个相关检查或明确 blocker 收口。',
+  },
+  {
+    test: /memory|learn|学习|沉淀|知识/i,
+    label: 'Memory / Learning Curator',
+    focus: '只把重复错误或耐久职责缺口沉淀成小规则，不写单次任务事实、路径、敏感信息、原始证据或猜测。',
+  },
+];
+
+function roleStance(role) {
+  const identity = [role.id, role.title, role.name].join(' ');
+  const detail = [role.responsibility, role.capability].join(' ');
+  return roleStanceRules.find((rule) => rule.test.test(identity))
+    || roleStanceRules.find((rule) => rule.test.test(detail))
+    || {
+      label: 'Delivery-room Generalist',
+      focus: '保留本角色原有职责和能力边界，按 workflow 刷新上下文、更新 room、带证据 handoff。',
+    };
+}
+
 function roleMarkdown(role, projectTitle, workflowPath, avatarPrefix = '../avatars') {
+  const stance = roleStance(role);
   return `# ${role.title} ${role.name}
 
 - 项目：${projectTitle}
@@ -199,6 +264,18 @@ function roleMarkdown(role, projectTitle, workflowPath, avatarPrefix = '../avata
 - 如果连续失败、范围漂移、用户纠偏或任务退化成局部细节，先回决策/owner 角色重新判断，不要惯性派回执行角色。
 - 完成阶段性动作后，写清楚时间、干了什么、证据在哪里、下一步是谁。
 - 发出 handoff 后停止当前轮次，不要轮询等待下游 session 进展。
+
+## Refresh / Sync / Learn
+
+- Refresh：每次开始干活前，重读当前 goal.md、当前角色 role.md、Owner role.md 和 workflow.md；room 尾部只用来确认最新 handoff / blocker。
+- Sync：handoff 前，只同步本轮改动影响到的 room、进度、右栏或 rooms.json；没有变化就不做额外动作。
+- Learn：只有用户明确要求沉淀、同类错误重复、或 fail/blocker 暴露耐久职责缺口时，才把最小规则写入 role.md；不要写单次任务事实、路径、敏感信息或猜测。
+
+## GStack-inspired stance
+
+- 模版：${stance.label}
+- 做法：${stance.focus}
+- 保留：这是从 gstack 迁移来的角色姿态增强，不覆盖本角色已有职责、能力边界、红线和 handoff gate。
 
 ## Handoff Gate
 

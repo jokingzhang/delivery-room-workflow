@@ -11,6 +11,9 @@ The skill is business-agnostic: it does not define fixed roles or a fixed workfl
 All projects use a single user-level entrance at `~/.d-room/`; each project stores its own task data in `<project>/.d-room/`.
 
 For user-facing setup, usage, and best-practice guidance, read `references/usage.md`.
+Before implementing the next cross-project or role/workflow model revision, read `references/vnext-requirements.md`.
+When creating or improving role files, read `references/role-templates.md` and use those templates only as additive role stances.
+Online usage doc: https://maimai.feishu.cn/docx/XlcidtGy8ohIECxfd3xcYxMEnXb
 
 ## Surface
 
@@ -23,7 +26,7 @@ For user-facing setup, usage, and best-practice guidance, read `references/usage
 - Room index: `.d-room/rooms.json`.
 - Local delete action: list page can delete a room from `rooms.json` and remove its `goals/<goal-id>/` directory through `serve`.
 - Cross-project goals are listed in the global `全部项目` view and show all participating repos on the room card.
-- Detail pages preview task files in a dialog, show participating repos/read-write access, and display elapsed work time from room creation to the latest visible chat message.
+- Detail pages preview task files in a dialog, show project docs referenced by the goal/chat, show participating repos/read-write access, and display elapsed work time from room creation to the latest visible chat message.
 
 ## vNext Model
 
@@ -89,6 +92,8 @@ The global entrance is the only conversation inbox; detail pages return to `/` o
 
 Then it generates project-local `.d-room/`, registers the project in `~/.d-room/`, copies avatars, writes `.gitignore`, stores common role files, and creates a workflow-scoped directory. The workflow must describe who hands off to whom and under what condition, and must include a Mermaid `flowchart TD` section.
 
+Generated role files should keep the user's role identity, responsibility, and capability boundary as the source of truth. If a role matches a template in `references/role-templates.md`, append a short `GStack-inspired stance` section; do not replace the role's project-specific rules.
+
 `init` must fail before writing files if the workflow cannot close the loop. Use explicit `Role A -> Role B` handoff lines so every role is reachable and every role can eventually route back to the starting role.
 
 Keep shared assets common, but keep workflow-specific roles and workflow documents isolated:
@@ -135,6 +140,14 @@ The owner's first workflow reply, and the first reply from any newly opened down
 - Current task detail URL, usually `http://127.0.0.1:8787/workspaces/<workspace-id>/goals/<goal-id>/room.html`
 
 Before starting the local room server, probe `http://127.0.0.1:8787/`. If it is reachable, reuse it and do not run `serve` or ask the owner. If it is not reachable, start `serve` once.
+
+## Refresh and Learning
+
+Keep this lightweight. These are role habits, not a hook framework.
+
+- Refresh before work: at the start of each role turn or after context compaction, reread the current `goal.md`, current role file, Owner role file, and workflow file. Use the room tail only to confirm the latest handoff and open blocker.
+- Sync before handoff: when the role changed visible state, update the room append plus only the affected progress/right-rail/index fields before sending the next-role message.
+- Learn sparingly: write role-file learnings only when the user explicitly asks to "沉淀到 role.md", the same mistake repeats, or a fail/blocker exposes a durable role responsibility gap. Do not write one-off task facts, paths, secrets, raw evidence, or guesses. Prefer the smallest stable rule, and keep workflow-scoped and compatibility role files aligned when both exist.
 
 ## Handoff Contract
 
@@ -209,11 +222,14 @@ Before starting the local room server, probe `http://127.0.0.1:8787/`. If it is 
 This session belongs only to this room/goal. When you hand off to the owner, send results back to the goal-receiving owner session; when you hand off to a non-owner role, use a fresh next-role session for this same room. Never continue an old room's session.
 If this is the owner session, it is the session that received the user's goal; do not create another owner session. Downstream roles hand results back to this owner session and the owner continues only when a handoff returns.
 
-Do only this role's work for this step. Before reporting done:
+Do only this role's work for this step. Before acting, refresh current `goal.md`, current role file, Owner role file, workflow file, and latest room handoff.
+
+Before reporting done:
 1. Append a chat message before CHAT_APPEND_ANCHOR with time, role, status, work done, evidence, blocker/risk, and next step.
 2. Read the workflow and identify the next role.
-3. Send a handoff message to the owner session or fresh non-owner next-role session with the room path, completed work, evidence, next role context, and what they must do next.
-4. Stop after handoff. Do not poll or wait for downstream progress.
+3. Sync any changed progress/right-rail/index state before claiming done.
+4. Send a handoff message to the owner session or fresh non-owner next-role session with the room path, completed work, evidence, next role context, and what they must do next.
+5. Stop after handoff. Do not poll or wait for downstream progress.
 
 If this role is the workflow owner/decision role, write Owner Decision before dispatching: evidence, decision (continue/shrink/pause/ask/close), reason, next role, allowed adaptation, and return condition.
 When the owner updates the room, also update `#goal-progress` in `room.html`: set `data-progress` (0-100) and `data-progress-note`.
@@ -228,8 +244,11 @@ When changing this skill, append a short entry to `change-log.md` with date, sum
 ## Acceptance Bar
 
 - A workflow step is not complete without a room update and next-role session handoff.
+- A role must refresh current goal/role/workflow files before acting.
+- A handoff is incomplete when the room or index state that this step changed is stale.
 - A pass message must include environment/steps/evidence when the workflow step requires verification.
 - A fail/blocker message must include the smallest next action and the role responsible for it.
 - A workflow owner must decide before dispatch; repeated fail/blocker/scope drift must not bypass the owner.
+- Role learning must be durable and minimal; task-specific facts or secrets must not be written into role files.
 - A workflow config is invalid if it cannot route every role back into the workflow loop.
 - Final delivery requires the workflow's terminal role to provide owner-facing manual acceptance or closeout steps.
