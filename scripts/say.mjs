@@ -297,6 +297,14 @@ ${repoLines(repos)}
 - 不新开 Owner session。
 - 不轮询下游角色；等下游 handoff 回来再继续。
 - 项目细节交给各项目 Dev/QA，Owner 只收口目标和证据。
+- 每次 Owner 继续工作前，先重读 goal.md、Owner role.md 和 workflow.md，不靠旧上下文记忆派发。
+- 只有明确要求、重复错误或耐久职责缺口，才把最小规则沉淀到 role.md；不要写单次事实、路径、敏感信息或猜测。
+
+## GStack-inspired stance
+
+- 模版：Owner / CEO-Founder
+- 做法：先重构问题再派发任务，明确继续/缩小/暂停/问用户/关闭、验收口径、非目标和下次回流条件。
+- 保留：这是从 gstack 迁移来的角色姿态增强，不覆盖本角色已有职责、能力边界、红线和 handoff gate。
 `;
 }
 
@@ -389,6 +397,9 @@ ${roleBindingLines(roleBindings)}
 - 每个角色只做自己当前步骤的工作。
 - 起始角色默认承担 workflow owner/决策角色：派发前先判断继续、缩小、暂停、问用户或关闭，并写清理由。
 - 任务包/验收样例是候选 backlog，不是必须照单跑完的固定流水线；证据变化时允许调整顺序、缩范围或停止。
+- Refresh：每次角色开始前先重读 goal.md、当前角色 role.md、Owner role.md 和 workflow.md。
+- Sync：handoff 前只同步本轮改变过的 room、进度、右栏或 rooms.json。
+- Learn：只沉淀明确要求、重复错误或耐久职责缺口；不把单次事实、路径、敏感信息或猜测写进 role.md。
 ${handoffGoal}
 - Owner 每次更新 room 时必须同步详情页进度：调整 \`#goal-progress\` 的 \`data-progress\`（0-100）和 \`data-progress-note\`。
 - 所有关键事实沉淀到本 goal 的只读聊天室，老板通过列表页进入即可查看。
@@ -501,7 +512,9 @@ function buildRoomHtml({ title, goalId, goal, roles, updatedAt, workflow, urls, 
 function sessionPrompt(goalId, title, roomRoot, firstRole, urls, workflow, workflowPath, rolesPath, repos, roleBindings, mode = 'run') {
   const workflowTitle = workflow.title || workflow.id || '默认工作流';
   const workflowId = workflow.id || 'default';
-  const firstRolePath = path.join(roomRoot, 'roles', `${firstRole.id}.md`);
+  const firstRoleBindingPath = roleBindings.owner?.path || `roles/${firstRole.id}.md`;
+  const firstRolePath = path.join(roomRoot, firstRoleBindingPath);
+  const ownerRolePath = path.join(roomRoot, roleBindings.owner?.path || firstRoleBindingPath);
   const metaPath = path.join(roomRoot, 'goals', goalId, 'meta.json');
   const serveScript = path.join(skillRoot, 'scripts', 'serve.mjs');
   const planBlock = mode === 'plan' ? `
@@ -521,8 +534,9 @@ function sessionPrompt(goalId, title, roomRoot, firstRole, urls, workflow, workf
 3. 停止本轮；不要 handoff、不要开下游 session、不要问用户。` : `完成前必须：
 1. 把进展消息追加到共享聊天室的 CHAT_APPEND_ANCHOR 前。
 2. 按 workflow 找到下一个角色。
-3. 发 handoff 消息：如果下一个角色是 Owner，发回当前 Owner 会话；否则发给当前 room 的下一个角色新 session。说明 room 路径、已完成内容、证据/阻塞、对方下一步，并携带下一角色上下文。
-4. 发出 handoff 后停止本轮，不要轮询等待下游 session。
+3. 如果本轮改变了进度、右栏、未解决问题、goal meta 或 rooms.json，同步这些状态。
+4. 发 handoff 消息：如果下一个角色是 Owner，发回当前 Owner 会话；否则发给当前 room 的下一个角色新 session。说明 room 路径、已完成内容、证据/阻塞、对方下一步，并携带下一角色上下文。
+5. 发出 handoff 后停止本轮，不要轮询等待下游 session。
 
 如果找不到下一个角色或 session，更新聊天室为 blocked，并报告：handoff blocked: missing next role/session。`;
   const sessionBoundary = mode === 'plan'
@@ -537,6 +551,7 @@ Goal 文档：${path.join(roomRoot, 'goals', goalId, 'goal.md')}
 当前工作流：${workflowTitle}（${workflowId}）
 角色定义：${path.join(roomRoot, rolesPath)}
 项目工作流：${path.join(roomRoot, workflowPath)}
+Owner 角色定义：${ownerRolePath}
 Goal meta：${metaPath}
 
 ## 本次 goal 绑定
@@ -552,6 +567,12 @@ ${roleBindingLines(roleBindings)}
 ${roleContext(firstRole)}
 - 当前角色定义文件：${firstRolePath}
 
+## Refresh / Sync / Learn
+
+- Refresh：每次开始干活前，重读 Goal 文档、当前角色定义、Owner 角色定义和项目工作流；room 尾部只用来确认最新 handoff / blocker。
+- Sync：handoff 前，只同步本轮改动影响到的 room、进度、右栏或 rooms.json；没有变化就不做额外动作。
+- Learn：只有明确要求、重复错误或耐久职责缺口，才把最小规则沉淀到 role.md；不要写单次事实、路径、敏感信息或猜测。
+
 第一条回复必须先发给用户：
 - 聊天室列表：${urls.list}
 - 本任务详情：${urls.detail}
@@ -560,7 +581,7 @@ ${roleContext(firstRole)}
 \`curl -fsS ${urls.list}/ >/dev/null || node "${serveScript}"\`
 如果 ${urls.list}/ 已经可访问，直接复用，不要重新启动服务。
 
-先阅读角色定义、项目工作流和 goal。只做 ${firstRole.title} 在当前 workflow 步骤中的工作。
+先按 Refresh 规则重读必要文件。只做 ${firstRole.title} 在当前 workflow 步骤中的工作。
 ${planBlock}
 
 如果 ${firstRole.title} 是 workflow owner/决策角色，派发任何任务前必须先写 Owner Decision：
